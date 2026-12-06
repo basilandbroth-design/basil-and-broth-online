@@ -83,10 +83,11 @@ function setNote(id, note) { if (cart[id]) cart[id].note = note.slice(0, 300); }
 function dishCard(d) {
   const c = cart[d.id];
   const price = d.priceCents === null ? '<span class="ask">Ask us</span>' : `<span class="price">${money(d.priceCents)}</span>`;
-  return `<article class="card${d.wide ? " wide" : ""}">
+  return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}">
+    ${d.best ? '<span class="badge">★ Best Seller</span>' : ""}
     <img src="${d.img}" alt="${esc(d.name)}" loading="lazy">
     <div class="card-body">
-      <h3>${esc(d.name)} ${d.best ? '<span class="badge">★ Best Seller</span>' : ""}</h3>
+      <h3>${esc(d.name)}</h3>
       <p class="desc">${esc(d.desc)}</p>
       <div class="price-row">${price}
         ${c ? `<span class="qty-row"><button type="button" data-dec="${d.id}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${d.id}" aria-label="Add one">+</button></span>`
@@ -101,9 +102,10 @@ function renderMenu() {
   const cat = MENU.categories.find((c) => c.id === filter) || MENU.categories[0];
   const dishes = MENU.dishes.filter((d) => filter === "all" || d.cat === filter);
   const pl = MENU.priceList.filter((d) => filter === "all" || d.cat === filter);
+  const heading = filter === "all" ? "Our menu" : cat.label;
   app.innerHTML = `
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}</div>
-    <p class="cat-note">${esc(cat.note || "Menu v3 prices")}</p>
+    <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     <div class="grid">${dishes.map(dishCard).join("")}</div>
     ${pl.length ? `<section class="pricelist"><h2>More from menu v3</h2><p class="cat-note">No photo yet — approved prices</p>
       ${pl.map((d) => `<div class="pl-row"><div class="pl-info"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
