@@ -46,8 +46,10 @@ header.hero .hero-img { width: min(720px, 100%); margin: 16px auto 0; border-rad
 .price { font-weight: 700; font-size: 1.15rem; flex-shrink: 0; white-space: nowrap; }
 .badge { background: var(--gold); color: #3c1f0d; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; }
 .ask { color: var(--terra); font-weight: 700; }
-.qty-row { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+.qty-row { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
 .qty-row button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 1.1rem; }
+.qty-row .qty-input { width: 52px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-weight: 700; font-size: 1.05rem; text-align: center; padding: 0 4px; -moz-appearance: textfield; appearance: textfield; }
+.qty-row .qty-input::-webkit-outer-spin-button, .qty-row .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .add-btn { flex: 0 0 auto; background: var(--sage); color: #fff; border: none; border-radius: 999px; padding: 9px 18px; font-weight: 700; white-space: nowrap; }
 .note-input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: inherit; font-size: .9rem; background: var(--bg); color: var(--text); }
 .note-link { background: none; border: none; color: var(--sage); font-size: .88rem; text-align: left; padding: 0; text-decoration: underline; }
