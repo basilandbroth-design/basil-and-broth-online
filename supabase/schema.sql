@@ -51,3 +51,10 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.shop_settings enable row level security;
 -- No policies on purpose: anon has no access. Service role bypasses RLS.
+-- The service_role key still needs table privileges (in this project the
+-- default grants were missing, which caused "permission denied for table
+-- orders" / 42501 on every save until these GRANTs were run):
+grant usage, select on all sequences in schema public to service_role;
+grant select, insert, update on public.orders to service_role;
+grant select, insert on public.order_items to service_role;
+grant select, insert, update on public.shop_settings to service_role;
