@@ -1,0 +1,1 @@
+{"dependencies":{"@supabase/supabase-js":"^2.45.0"},"description":"Basil and Broth — customer ordering app (menu + cart + saved orders) with PIN-gated Kitchen and Front shop boards. Deploy free on Vercel + Supabase.","engines":{"node":">=20"},"name":"basil-and-broth-online","private":true,"version":"1.0.0"}
