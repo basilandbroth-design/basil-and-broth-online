@@ -9,7 +9,8 @@ module.exports = async (req, res) => {
   const { data: orders, error } = await sb.from("orders")
     .select("id, code, customer_name, phone, order_type, order_note, status, total_cents, has_ask_items, created_at, started_at, ready_at")
     .order("created_at", { ascending: false }).limit(100);
-  if (error) return json(res, 500, { error: "Could not load orders" });
+  // TEMP DIAGNOSTIC (remove after fixing): surface the real Supabase error.
+  if (error) { console.error("list-orders error:", error); return json(res, 500, { error: "Could not load orders", detail: error.message, code: error.code }); }
   const ids = orders.map((o) => o.id);
   let itemsByOrder = {};
   if (ids.length) {
