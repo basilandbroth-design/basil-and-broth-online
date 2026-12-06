@@ -73,6 +73,9 @@ function setQty(id, qty) {
   if (qty <= 0) delete cart[id];
   else cart[id] = { qty, note: (cart[id] || {}).note || "" };
   renderMenu(); renderCartBar();
+  // If the "Your order" panel is open, refresh it so the qty, line totals
+  // and grand total update live (openCart keeps name/phone/note typed so far).
+  if (document.querySelector("#placeBtn")) openCart();
 }
 function setNote(id, note) { if (cart[id]) cart[id].note = note.slice(0, 300); }
 
@@ -118,11 +121,18 @@ function renderCartBar() {
 
 // ---------- cart panel / place order ----------
 function openCart() {
+  // Keep what the customer already typed when the panel re-renders (e.g. after a qty change).
+  const prev = {
+    name: document.querySelector("#custName") ? document.querySelector("#custName").value : "",
+    phone: document.querySelector("#custPhone") ? document.querySelector("#custPhone").value : "",
+    note: document.querySelector("#orderNote") ? document.querySelector("#orderNote").value : "",
+    type: document.querySelector("#typeDinein.active") ? "dine-in" : "takeaway"
+  };
   const lines = Object.entries(cart).map(([id, c]) => {
     const d = byId[id];
     return `<div class="cart-line"><div class="nm"><b>${esc(d.name)}</b> × ${c.qty} — ${d.priceCents === null ? "Ask us" : money(d.priceCents * c.qty)}
       <input class="note-input" data-noteinput="${id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(c.note)}" style="margin-top:6px"></div>
-      <span class="qty-row"><button type="button" data-dec="${id}">−</button><button type="button" data-inc="${id}">+</button></span></div>`;
+      <span class="qty-row"><button type="button" data-dec="${id}" aria-label="Remove one">−</button><input class="qty-input" type="number" min="0" max="20" inputmode="numeric" data-qtyinput="${id}" value="${c.qty}" aria-label="Quantity"><button type="button" data-inc="${id}" aria-label="Add one">+</button></span></div>`;
   }).join("");
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
     <h2 class="serif">Your order</h2>${lines}
@@ -136,9 +146,13 @@ function openCart() {
     <button class="primary" type="button" id="placeBtn">Place order</button>
     <button class="ghost" type="button" id="closeCartBtn">Close</button>
   </div></div>`;
-  let orderType = "takeaway";
+  let orderType = prev.type;
   $("#typeTakeaway").onclick = (e) => { orderType = "takeaway"; e.target.classList.add("active"); $("#typeDinein").classList.remove("active"); };
   $("#typeDinein").onclick = (e) => { orderType = "dine-in"; e.target.classList.add("active"); $("#typeTakeaway").classList.remove("active"); };
+  if (orderType === "dine-in") { $("#typeDinein").classList.add("active"); $("#typeTakeaway").classList.remove("active"); }
+  if (prev.name) $("#custName").value = prev.name;
+  if (prev.phone) $("#custPhone").value = prev.phone;
+  if (prev.note) $("#orderNote").value = prev.note;
   $("#closeCartBtn").onclick = () => { panelRoot.innerHTML = ""; };
   $("#placeBtn").onclick = async () => {
     const err = $("#cartErr");
@@ -307,6 +321,15 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   const t = e.target.closest("[data-noteinput]");
   if (t) setNote(t.dataset.noteinput, t.value);
+});
+document.addEventListener("change", (e) => {
+  // Editable quantity in the "Your order" panel: type a number, 0 removes the dish.
+  const t = e.target.closest("[data-qtyinput]");
+  if (!t) return;
+  let q = parseInt(t.value, 10);
+  if (isNaN(q) || q < 0) q = 0;
+  if (q > 20) q = 20;
+  setQty(t.dataset.qtyinput, q);
 });
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#shop")) { view = "shop-pin"; goShop(); }
