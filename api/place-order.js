@@ -39,17 +39,16 @@ module.exports = async (req, res) => {
     customer_name: name, phone, order_type: orderType, order_note: orderNote,
     status: "new", total_cents: totalCents, has_ask_items: hasAskItems
   }).select("id, created_at").single();
-  // TEMP DIAGNOSTIC (remove after fixing): surface the real Supabase error.
-  if (error) { console.error("place-order insert error:", error); return json(res, 500, { error: "Could not save order", detail: error.message, code: error.code, hint: error.hint || null }); }
+  if (error) return json(res, 500, { error: "Could not save order" });
 
   const code = "BB-" + String(order.id).padStart(3, "0");
   const { error: codeErr } = await sb.from("orders").update({ code }).eq("id", order.id);
-  if (codeErr) { console.error("place-order code error:", codeErr); return json(res, 500, { error: "Could not save order", detail: codeErr.message, code: codeErr.code }); }
+  if (codeErr) return json(res, 500, { error: "Could not save order" });
 
   const { error: itemsErr } = await sb.from("order_items").insert(
     items.map((it) => ({ ...it, order_id: order.id }))
   );
-  if (itemsErr) { console.error("place-order items error:", itemsErr); return json(res, 500, { error: "Could not save order items", detail: itemsErr.message, code: itemsErr.code }); }
+  if (itemsErr) return json(res, 500, { error: "Could not save order items" });
 
   json(res, 200, { ok: true, code, totalCents, hasAskItems, createdAt: order.created_at });
 };
