@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basil and Broth — Order Online</title>
+<meta name="description" content="Order online from Basil and Broth — Vietnamese cuisine. Phở, vermicelli, fried rice and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙 Dark</button>
+  <a class="shop-link" href="#shop" id="shopLink">🔒 Shop</a>
+  <h1>Basil and Broth</h1>
+  <p>Vietnamese Cuisine — Order online</p>
+  <img class="hero-img" src="images/combo-goi-cuon-bun-ga.jpg" alt="Fresh rice paper rolls and grilled chicken vermicelli at Basil and Broth">
+</header>
+<div class="demo-banner" id="demoBanner" hidden>
+  Demo mode — Supabase is not connected yet, so orders are saved in this browser only.
+  Connect Supabase (see README) to take real orders.
+</div>
+<main class="wrap" id="app"><!-- rendered by app.js --></main>
+<footer>
+  Basil and Broth — Vietnamese Cuisine<br>
+  <a href="#shop">Staff only · Shop sign-in</a>
+</footer>
+<div id="cartBar"></div>
+<div id="panelRoot"></div>
+<script src="menu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
