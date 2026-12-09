@@ -68,7 +68,7 @@ const MENU = [
   { id: "nuoc-ngot", name: "Soft Drinks", priceCents: 400 },
   { id: "ca-phe-sua-da", name: "Vietnamese Iced Coffee", priceCents: 700 },
   { id: "ca-phe-den-da", name: "Vietnamese Iced Long Black", priceCents: 700 },
-  { id: "bac-xiu", name: "Sai Gon Style Coffee (Bạc Xỉu)", priceCents: 700 },
+  { id: "bac-xiu", name: "Sai Gon Style Coffee", priceCents: 700 },
   { id: "ca-phe-dua", name: "Coconut Coffee", priceCents: 800 },
   { id: "sinh-to-bo", name: "Avocado Smoothie", priceCents: 900 },
   { id: "vai-dam-da", name: "Lychee Crushed", priceCents: 800 },
