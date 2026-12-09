@@ -82,7 +82,7 @@ window.BB_MENU = {
     { id: "nuoc-ngot", cat: "drinks", name: "Soft Drinks", priceCents: 400, desc: "Coke, Coke No Sugar, Sprite or Fanta, chilled." },
     { id: "ca-phe-sua-da", cat: "drinks", name: "Vietnamese Iced Coffee", priceCents: 700, desc: "Strong Vietnamese coffee with condensed milk over ice." },
     { id: "ca-phe-den-da", cat: "drinks", name: "Vietnamese Iced Long Black", priceCents: 700, desc: "Strong Vietnamese long black over ice, bold and smooth." },
-    { id: "bac-xiu", cat: "drinks", name: "Sai Gon Style Coffee (Bạc Xỉu)", priceCents: 700, desc: "Sai Gon style milky coffee, sweet and smooth over ice." },
+    { id: "bac-xiu", cat: "drinks", name: "Sai Gon Style Coffee", priceCents: 700, desc: "Sai Gon style milky coffee, sweet and smooth over ice." },
     { id: "ca-phe-dua", cat: "drinks", name: "Coconut Coffee", priceCents: 800, desc: "Vietnamese coffee with creamy coconut, rich and smooth." },
     { id: "sinh-to-bo", cat: "drinks", name: "Avocado Smoothie", priceCents: 900, desc: "Thick and creamy avocado smoothie, naturally sweet." },
     { id: "vai-dam-da", cat: "drinks", name: "Lychee Crushed", priceCents: 800, desc: "Crushed lychee over ice, sweet and refreshing." },
