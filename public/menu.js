@@ -5,7 +5,7 @@
 // editing this file in their browser.
 window.BB_MENU = {
   categories: [
-    { id: "all", label: "All" },
+    { id: "all", label: "All", note: "Prices as listed" },
     { id: "pho", label: "Phở", note: "Prices as listed" },
     { id: "khaivi", label: "Starters", note: "Prices as listed" },
     { id: "bun", label: "Vermicelli", note: "Prices as listed" },
