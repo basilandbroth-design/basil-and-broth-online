@@ -107,7 +107,7 @@ function renderMenu() {
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}</div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     <div class="grid">${dishes.map(dishCard).join("")}</div>
-    ${pl.length ? `<section class="pricelist"><h2>More from menu v3</h2><p class="cat-note">No photo yet — approved prices</p>
+    ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2><p class="cat-note">No photo yet — approved prices</p>
       ${pl.map((d) => `<div class="pl-row"><div class="pl-info"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
         ${cart[d.id] ? `<input class="note-input" data-noteinput="${d.id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(cart[d.id].note)}">` : ""}</div>
         <span class="price">${money(d.priceCents)}</span>
@@ -143,7 +143,7 @@ function openCart() {
     <label>Order type</label><div class="seg"><button type="button" id="typeTakeaway" class="active">Takeaway</button><button type="button" id="typeDinein">Dine-in</button></div>
     <label for="orderNote">Notes for the kitchen</label><textarea id="orderNote" rows="2" maxlength="500" placeholder="Less spicy, no onion, extra herbs…"></textarea>
     <p><b>Total (priced items): ${money(cartPricedTotal())}</b></p>
-    ${cartHasAsk() ? `<div class="warn">Items marked “Ask us” have no price in menu v3 yet — we will confirm the price when we confirm your order.</div>` : ""}
+    ${cartHasAsk() ? `<div class="warn">Items marked “Ask us” have no price in our menu yet — we will confirm the price when we confirm your order.</div>` : ""}
     <p class="error" id="cartErr" hidden></p>
     <button class="primary" type="button" id="placeBtn">Place order</button>
     <button class="ghost" type="button" id="closeCartBtn">Close</button>
@@ -169,7 +169,7 @@ function openCart() {
         <p>Your order code is</p><p class="success-code">${esc(res.code)}</p>
         <p>Total (priced items): <b>${money(res.totalCents)}</b></p>
         <p>Please pay at the counter when you pick up.</p>
-        ${res.hasAskItems ? `<div class="warn">Items marked “Ask us” have no price in menu v3 yet — we will confirm the price when we confirm your order.</div>` : ""}
+        ${res.hasAskItems ? `<div class="warn">Items marked “Ask us” have no price in our menu yet — we will confirm the price when we confirm your order.</div>` : ""}
         <button class="primary" type="button" id="orderMoreBtn">Order more</button>
         <button class="ghost" type="button" id="closeDoneBtn">Close</button>
       </div></div>`;
