@@ -9,7 +9,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const app = $("#app"), cartBar = $("#cartBar"), panelRoot = $("#panelRoot");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = (c) => c === null || c === undefined ? "Ask us" : "$" + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2));
+const money = (c) => c === null || c === undefined ? "Ask us" : "$" + (c / 100).toFixed(2);
 const fmtClock = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
 const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -309,6 +309,8 @@ function renderBoard() {
 
 // ---------- global events, routing, timers ----------
 document.addEventListener("click", (e) => {
+  // Tap the dimmed area around an open order sheet to close it.
+  if (e.target.classList && e.target.classList.contains("panel")) { panelRoot.innerHTML = ""; return; }
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-filter],[data-note]");
   if (!t) return;
   if (t.dataset.add) setQty(t.dataset.add, (cart[t.dataset.add]?.qty || 0) + 1);
@@ -319,6 +321,9 @@ document.addEventListener("click", (e) => {
     const input = document.querySelector(`[data-noteinput="${t.dataset.note}"]`);
     if (input) { input.hidden = false; input.focus(); }
   }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && panelRoot.innerHTML) panelRoot.innerHTML = "";
 });
 document.addEventListener("input", (e) => {
   const t = e.target.closest("[data-noteinput]");
