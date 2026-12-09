@@ -4,20 +4,20 @@
 const crypto = require("crypto");
 
 const MENU = [
-  { id: "pho-bo-tai", name: "Rare Beef Phở", priceCents: 1800 },
-  { id: "pho-bo-dac-biet", name: "Special Beef Phở", priceCents: 2000 },
-  { id: "goi-cuon", name: "Fresh Rice Paper Rolls", priceCents: 900 },
-  { id: "cha-gio", name: "Crispy Net Spring Rolls", priceCents: 1000 },
-  { id: "bun-thit-nuong-cha-gio", name: "Vermicelli with Grilled Pork & Spring Rolls", priceCents: 2200 },
-  { id: "bun-ga-nuong", name: "Vermicelli with Grilled Chicken", priceCents: 2100 },
-  { id: "bun-suon-nuong", name: "Vermicelli with Grilled Pork Chop", priceCents: 2100 },
+  { id: "pho-bo-tai", name: "Rare Beef Phở", priceCents: 1980 },
+  { id: "pho-bo-dac-biet", name: "Special Beef Phở", priceCents: 2080 },
+  { id: "goi-cuon", name: "Fresh Rice Paper Rolls", priceCents: 980 },
+  { id: "cha-gio", name: "Crispy Net Spring Rolls", priceCents: 1180 },
+  { id: "bun-thit-nuong-cha-gio", name: "Vermicelli with Grilled Pork & Spring Rolls", priceCents: 2080 },
+  { id: "bun-ga-nuong", name: "Vermicelli with Grilled Chicken", priceCents: 2080 },
+  { id: "bun-suon-nuong", name: "Vermicelli with Grilled Pork Chop", priceCents: 1980 },
   { id: "bun-ga-suon", name: "Vermicelli with Grilled Chicken & Pork Chop", priceCents: null },
-  { id: "com-chien-bo", name: "Beef Fried Rice", priceCents: 2000 },
-  { id: "com-chien-tom", name: "Prawn Fried Rice", priceCents: 2200 },
-  { id: "bo-luc-lac", name: "Shaking Beef", priceCents: 2150 },
-  { id: "pho-ga", name: "Chicken Phở", priceCents: 1700 },
+  { id: "com-chien-bo", name: "Beef Fried Rice", priceCents: 2080 },
+  { id: "com-chien-tom", name: "Prawn Fried Rice", priceCents: 2280 },
+  { id: "bo-luc-lac", name: "Shaking Beef", priceCents: 2280 },
+  { id: "pho-ga", name: "Chicken Phở", priceCents: 1980 },
   { id: "pho-chay", name: "Vegetarian Phở", priceCents: 1600 },
-  { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1900 },
+  { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980 },
   { id: "banh-mi-thit", name: "Pork Banh Mi", priceCents: 1200 }
 ];
 const MENU_BY_ID = Object.fromEntries(MENU.map((d) => [d.id, d]));
