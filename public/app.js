@@ -249,10 +249,16 @@ function timeOption(s, selected) {
   return `<option value="${s}"${selected ? " selected" : ""}${r <= 0 ? " disabled" : ""}>${label}</option>`;
 }
 async function refreshWidgetTimes() {
+  // Read the date from the field itself (not just the draft): the field is
+  // what the customer sees, and its change may arrive without the draft
+  // having been updated. Look the select up AFTER the fetch — the widget
+  // may have re-rendered while we waited, which would orphan a captured
+  // element and leave stale seats-left labels on screen.
+  const dateStr = ($("#bkDate") && $("#bkDate").value) || bookingDraft.date;
+  bookingDraft.date = dateStr;
+  await loadAvailability(dateStr);
   const sel = $("#bkTime");
   if (!sel) return;
-  await loadAvailability(bookingDraft.date);
-  if (!$("#bkTime")) return;
   sel.innerHTML = BOOKING_SLOTS.map((s) => timeOption(s, s === bookingDraft.time)).join("");
   if (slotRemaining(bookingDraft.time) <= 0) {
     const first = BOOKING_SLOTS.find((s) => slotRemaining(s) > 0);
