@@ -60,9 +60,10 @@ module.exports = async (req, res) => {
 
   if (!configured()) return json(res, 503, { error: "Booking backend is not configured yet — run supabase/bookings-migration.sql and set the Supabase env vars" });
   const sb = supabase();
-  // Capacity: 50 seats, 90-min seating, overlap-aware. Reject a slot that
-  // cannot fit this party — the widget hides full slots, but the server is
-  // the real guard (a customer could otherwise book a full slot).
+  // Capacity: 30 online-booking seats of 50 total (rest kept for walk-ins),
+  // 90-min seating, overlap-aware. Reject a slot that cannot fit this party
+  // — the widget hides full slots, but the server is the real guard (a
+  // customer could otherwise book a full slot).
   const { data: sameDay, error: capErr } = await sb.from("bookings")
     .select("booking_time, guests")
     .eq("booking_date", date)

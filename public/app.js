@@ -49,6 +49,7 @@ const scrollToEl = (el, opts) => { if (el && typeof el.scrollIntoView === "funct
 const SESSIONS = [{ open: "11:00", close: "15:00" }, { open: "17:00", close: "21:30" }];
 const HOURS_LABEL = "11:00am – 3:00pm & 5:00pm – 9:30pm";
 const SEAT_CAPACITY = 50; // Van 2026-12-11: ~50 seats total, no outdoor seating
+const BOOKING_CAPACITY = 30; // Van 2026-12-11: online bookings capped at ~30 per slot — the rest is kept for walk-ins
 const LARGE_PARTY = 6; // parties over 6 need a staff call to confirm
 const SHOP_PHONE = "(02) 9420 5885";
 const BOOKING_SLOTS = (() => {
@@ -115,8 +116,14 @@ function demoSave(list) { localStorage.setItem(demoKey(), JSON.stringify(list));
 function demoBookingsKey() { return "bb-demo-bookings"; }
 function demoBookingsLoad() { try { return JSON.parse(localStorage.getItem(demoBookingsKey()) || "[]"); } catch { return []; } }
 function demoBookingsSave(list) { localStorage.setItem(demoBookingsKey(), JSON.stringify(list)); }
-// Demo-mode copy of the server capacity math: 50 seats, 90-min seating.
+// Demo-mode copy of the server capacity math: 30 bookable online of 50 total, 90-min seating.
 function demoRemaining(bookings, slot) {
+  const toM = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+  const occ = (t) => bookings.reduce((n, b) => { const s = toM(b.booking_time); return n + (s <= t && t < s + 90 ? Number(b.guests) || 0 : 0); }, 0);
+  const s = toM(slot);
+  return 30 - Math.max(occ(s), occ(s + 30), occ(s + 60));
+}
+function demoTotalRemaining(bookings, slot) {
   const toM = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
   const occ = (t) => bookings.reduce((n, b) => { const s = toM(b.booking_time); return n + (s <= t && t < s + 90 ? Number(b.guests) || 0 : 0); }, 0);
   const s = toM(slot);
@@ -166,8 +173,8 @@ async function demoApi(path, opts) {
     if (!date) throw new Error("A valid date is required");
     const list = demoBookingsLoad().filter((b) => b.booking_date === date && ["new", "confirmed", "seated"].includes(b.status));
     const slots = {};
-    for (const s of BOOKING_SLOTS) slots[s] = { remaining: demoRemaining(list, s) };
-    return { ok: true, date, capacity: 50, slots };
+    for (const s of BOOKING_SLOTS) slots[s] = { remaining: demoRemaining(list, s), totalRemaining: demoTotalRemaining(list, s) };
+    return { ok: true, date, capacity: 30, totalCapacity: 50, slots };
   }
   if (path === "/api/list-bookings") {
     const list = demoBookingsLoad().sort((a, b) => (a.booking_date + a.booking_time).localeCompare(b.booking_date + b.booking_time));
@@ -229,10 +236,10 @@ function setQty(key, qty) {
 }
 function setNote(key, note) { if (cart[key]) cart[key].note = note.slice(0, 300); }
 
-// ---------- booking availability (50 seats, 90-min seating, overlap-aware) ----------
+// ---------- booking availability (30 bookable online of 50 total, 90-min seating, overlap-aware) ----------
 // The server (/api/booking-availability) is the source of truth; the widget
 // only hides/greys full slots. A slot that cannot fit the party is disabled.
-let availability = null; // { date, capacity, slots: { "HH:MM": { remaining } } }
+let availability = null; // { date, capacity, totalCapacity, slots: { "HH:MM": { remaining, totalRemaining } } }
 async function loadAvailability(dateStr) {
   try {
     const res = await api("/api/booking-availability?date=" + dateStr);
@@ -241,11 +248,14 @@ async function loadAvailability(dateStr) {
   return availability;
 }
 function slotRemaining(slot) {
-  return availability && availability.slots && availability.slots[slot] ? availability.slots[slot].remaining : SEAT_CAPACITY;
+  return availability && availability.slots && availability.slots[slot] ? availability.slots[slot].remaining : BOOKING_CAPACITY;
+}
+function slotTotalRemaining(slot) {
+  return availability && availability.slots && availability.slots[slot] && availability.slots[slot].totalRemaining !== undefined ? availability.slots[slot].totalRemaining : SEAT_CAPACITY;
 }
 function timeOption(s, selected) {
   const r = slotRemaining(s);
-  const label = r <= 0 ? `${fmtTime12(s)} — Full` : r < SEAT_CAPACITY ? `${fmtTime12(s)} (${r} left)` : fmtTime12(s);
+  const label = r <= 0 ? `${fmtTime12(s)} — Full` : r < BOOKING_CAPACITY ? `${fmtTime12(s)} (${r} left)` : fmtTime12(s);
   return `<option value="${s}"${selected ? " selected" : ""}${r <= 0 ? " disabled" : ""}>${label}</option>`;
 }
 async function refreshWidgetTimes() {
@@ -317,7 +327,7 @@ async function openBookingStep1() {
   const grid = BOOKING_SLOTS.map((s) => {
     const dis = timeSlotDisabled(d.date, s) || slotRemaining(s) < d.guests;
     const r = slotRemaining(s);
-    const tag = r < SEAT_CAPACITY ? ` · ${r <= 0 ? "Full" : r + " left"}` : "";
+    const tag = r < BOOKING_CAPACITY ? ` · ${r <= 0 ? "Full" : r + " left"}` : "";
     return `<button type="button" class="slot${d.time === s ? " active" : ""}" data-slot="${s}"${dis ? " disabled" : ""}>${fmtTime12(s)}${tag}</button>`;
   }).join("");
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
@@ -774,7 +784,7 @@ function renderBoard() {
     loadAvailability(todayStr()).then(() => { if (boardTab === "bookings" && station !== "kitchen") renderBoard(); });
   }
   const seatsSummary = showBookings && availability && availability.date === todayStr()
-    ? `<p class="cat-note">Seats left today — ${BOOKING_SLOTS.filter((s) => slotRemaining(s) < SEAT_CAPACITY).map((s) => `${fmtTime12(s)}: ${slotRemaining(s)}`).join(" · ") || `all ${SEAT_CAPACITY} seats free at every time`}.</p>`
+    ? `<p class="cat-note">Seats left today — ${BOOKING_SLOTS.filter((s) => slotRemaining(s) < BOOKING_CAPACITY || slotTotalRemaining(s) < SEAT_CAPACITY).map((s) => `${fmtTime12(s)}: ${slotRemaining(s)} bookable (${slotTotalRemaining(s)} total)`).join(" · ") || `all ${BOOKING_CAPACITY} seats free for online booking at every time`}.</p><p class="cat-note">Online bookings capped at ${BOOKING_CAPACITY} per slot — the rest is kept for walk-ins.</p>`
     : "";
   const orderFilters = isKitchen
     ? [["all", "All active"], ["new", "New"], ["preparing", "Preparing"], ["ready", "Ready"]]

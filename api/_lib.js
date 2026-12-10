@@ -114,11 +114,14 @@ const ALLOWED_BOOKING_MOVES = {
 };
 
 // Seating capacity (Van 2026-12-11): ~50 seats total, no outdoor seating.
-// A booking holds its table for 90 minutes, so capacity is checked with
-// overlap: a booking at slot S occupies S..S+90min. Occupancy at time t =
-// guests of active bookings starting in (t-90, t]. A new booking is allowed
-// only if occupancy + guests <= 50 at every 30-min point of its own window.
+// Online bookings are capped at ~30 seats per slot — the rest is kept for
+// walk-ins ("còn khách lẻ nữa"). A booking holds its table for 90 minutes,
+// so capacity is checked with overlap: a booking at slot S occupies
+// S..S+90min. Occupancy at time t = guests of active bookings starting in
+// (t-90, t]. A new booking is allowed only if occupancy + guests <= 30 at
+// every 30-min point of its own window.
 const SEAT_CAPACITY = 50;
+const BOOKING_CAPACITY = 30;
 const SEATING_MINUTES = 90;
 const ACTIVE_BOOKING_STATUSES = ["new", "confirmed", "seated"];
 const BOOKING_SLOTS = (() => {
@@ -140,6 +143,13 @@ function occupancyAt(bookings, tMins) {
   return n;
 }
 function remainingForSlot(bookings, slot) {
+  const s = toMins(slot);
+  let worst = 0;
+  for (let t = s; t < s + SEATING_MINUTES; t += 30) worst = Math.max(worst, occupancyAt(bookings, t));
+  return BOOKING_CAPACITY - worst;
+}
+function totalRemainingForSlot(bookings, slot) {
+  // Physical seats left in total (bookings + walk-in space), out of 50.
   const s = toMins(slot);
   let worst = 0;
   for (let t = s; t < s + SEATING_MINUTES; t += 30) worst = Math.max(worst, occupancyAt(bookings, t));
@@ -220,4 +230,4 @@ function bearerToken(req) {
   return h.startsWith("Bearer ") ? h.slice(7) : "";
 }
 
-module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, SEAT_CAPACITY, SEATING_MINUTES, ACTIVE_BOOKING_STATUSES, BOOKING_SLOTS, occupancyAt, remainingForSlot, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };
+module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, SEAT_CAPACITY, BOOKING_CAPACITY, SEATING_MINUTES, ACTIVE_BOOKING_STATUSES, BOOKING_SLOTS, occupancyAt, remainingForSlot, totalRemainingForSlot, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };
