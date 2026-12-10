@@ -113,6 +113,39 @@ const ALLOWED_BOOKING_MOVES = {
   cancelled: ["new"]
 };
 
+// Seating capacity (Van 2026-12-11): ~50 seats total, no outdoor seating.
+// A booking holds its table for 90 minutes, so capacity is checked with
+// overlap: a booking at slot S occupies S..S+90min. Occupancy at time t =
+// guests of active bookings starting in (t-90, t]. A new booking is allowed
+// only if occupancy + guests <= 50 at every 30-min point of its own window.
+const SEAT_CAPACITY = 50;
+const SEATING_MINUTES = 90;
+const ACTIVE_BOOKING_STATUSES = ["new", "confirmed", "seated"];
+const BOOKING_SLOTS = (() => {
+  const out = [];
+  const push = (m) => out.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+  for (const [o, c] of [[11 * 60, 15 * 60], [17 * 60, 21 * 60 + 30]]) {
+    for (let m = o; m <= c - 30; m += 30) push(m);
+  }
+  return out;
+})();
+function toMins(t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; }
+function occupancyAt(bookings, tMins) {
+  // bookings: [{ booking_time: "HH:MM" | "HH:MM:SS", guests }]
+  let n = 0;
+  for (const b of bookings) {
+    const s = toMins(b.booking_time);
+    if (s <= tMins && tMins < s + SEATING_MINUTES) n += Number(b.guests) || 0;
+  }
+  return n;
+}
+function remainingForSlot(bookings, slot) {
+  const s = toMins(slot);
+  let worst = 0;
+  for (let t = s; t < s + SEATING_MINUTES; t += 30) worst = Math.max(worst, occupancyAt(bookings, t));
+  return SEAT_CAPACITY - worst;
+}
+
 function configured() {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
@@ -187,4 +220,4 @@ function bearerToken(req) {
   return h.startsWith("Bearer ") ? h.slice(7) : "";
 }
 
-module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };
+module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, SEAT_CAPACITY, SEATING_MINUTES, ACTIVE_BOOKING_STATUSES, BOOKING_SLOTS, occupancyAt, remainingForSlot, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };

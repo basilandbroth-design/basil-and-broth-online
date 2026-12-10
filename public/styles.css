@@ -67,6 +67,7 @@ header.hero h1 .gold { color: var(--gold); }
 .price-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
 .price { font-weight: 700; font-size: 1.125rem; color: var(--gold-dark); flex-shrink: 0; white-space: nowrap; }
 .badge { position: absolute; top: 12px; left: 12px; z-index: 2; background: var(--gold); color: var(--accent-deep); font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 7px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.badge-large { background: var(--gold); color: var(--accent-deep); font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .ask { color: var(--terra); font-weight: 600; font-size: .92rem; }
 .qty-row { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
 .qty-row button { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--sage); background: var(--bg); color: var(--text); font-size: 1.1rem; font-weight: 700; }

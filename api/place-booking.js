@@ -3,10 +3,14 @@
 // name/phone/email. The table is held while the customer confirms (the hold
 // itself is not enforced server-side in v1 — the booking is saved as "new"
 // and staff confirm it on the Front board).
+// Capacity (Van 2026-12-11): 50 seats total, 90-min seating, overlap-aware —
+// a slot that is full is rejected here, not just hidden in the widget.
+// No outdoor seating — every booking is standard.
+// Parties over 6 are saved as "new" like any booking; the customer is told
+// our team will call to confirm, and the Front board flags them.
 // Body: { firstName, lastName, phone, email, date: "YYYY-MM-DD",
-//         time: "HH:MM", guests: 1-12, seating: "standard"|"outdoor",
-//         occasion, specialRequest, smsUpdates }
-const { configured, supabase, json, readBody, cleanStr } = require("./_lib");
+//         time: "HH:MM", guests: 1-12, occasion, specialRequest, smsUpdates }
+const { configured, supabase, json, readBody, cleanStr, remainingForSlot, ACTIVE_BOOKING_STATUSES } = require("./_lib");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -24,7 +28,7 @@ module.exports = async (req, res) => {
   const date = cleanStr(body.date, 10);
   const time = cleanStr(body.time, 5);
   const guests = Math.max(1, Math.min(12, parseInt(body.guests, 10) || 0));
-  const seating = body.seating === "outdoor" ? "outdoor" : "standard";
+  const seating = "standard"; // Van 2026-12-11: no outdoor seating
   const occasion = cleanStr(body.occasion, 40);
   const specialRequest = cleanStr(body.specialRequest, 500);
   const smsUpdates = body.smsUpdates === true;
@@ -56,6 +60,22 @@ module.exports = async (req, res) => {
 
   if (!configured()) return json(res, 503, { error: "Booking backend is not configured yet — run supabase/bookings-migration.sql and set the Supabase env vars" });
   const sb = supabase();
+  // Capacity: 50 seats, 90-min seating, overlap-aware. Reject a slot that
+  // cannot fit this party — the widget hides full slots, but the server is
+  // the real guard (a customer could otherwise book a full slot).
+  const { data: sameDay, error: capErr } = await sb.from("bookings")
+    .select("booking_time, guests")
+    .eq("booking_date", date)
+    .in("status", ACTIVE_BOOKING_STATUSES);
+  if (capErr) return json(res, 500, { error: "Could not check availability — please try again" });
+  const remaining = remainingForSlot(sameDay || [], time);
+  if (remaining < guests) {
+    const [th, tm] = time.split(":").map(Number);
+    const t12 = ((th + 11) % 12 + 1) + ":" + String(tm).padStart(2, "0") + (th < 12 ? "am" : "pm");
+    return json(res, 400, { error: remaining <= 0
+      ? `Sorry, ${t12} is fully booked — please pick another time`
+      : `Sorry, only ${remaining} seat${remaining === 1 ? "" : "s"} left at ${t12} for a party of ${guests} — please pick another time` });
+  }
   const { data: booking, error } = await sb.from("bookings").insert({
     first_name: firstName, last_name: lastName, phone, email,
     booking_date: date, booking_time: time + ":00", guests, seating,

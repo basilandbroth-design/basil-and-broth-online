@@ -48,6 +48,8 @@ const scrollToEl = (el, opts) => { if (el && typeof el.scrollIntoView === "funct
 // Delivery has NO fee in v1 (nothing invented) — ask Van before charging one.
 const SESSIONS = [{ open: "11:00", close: "15:00" }, { open: "17:00", close: "21:30" }];
 const HOURS_LABEL = "11:00am – 3:00pm & 5:00pm – 9:30pm";
+const SEAT_CAPACITY = 50; // Van 2026-12-11: ~50 seats total, no outdoor seating
+const LARGE_PARTY = 6; // parties over 6 need a staff call to confirm
 const SHOP_PHONE = "(02) 9420 5885";
 const BOOKING_SLOTS = (() => {
   const out = [];
@@ -113,6 +115,13 @@ function demoSave(list) { localStorage.setItem(demoKey(), JSON.stringify(list));
 function demoBookingsKey() { return "bb-demo-bookings"; }
 function demoBookingsLoad() { try { return JSON.parse(localStorage.getItem(demoBookingsKey()) || "[]"); } catch { return []; } }
 function demoBookingsSave(list) { localStorage.setItem(demoBookingsKey(), JSON.stringify(list)); }
+// Demo-mode copy of the server capacity math: 50 seats, 90-min seating.
+function demoRemaining(bookings, slot) {
+  const toM = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+  const occ = (t) => bookings.reduce((n, b) => { const s = toM(b.booking_time); return n + (s <= t && t < s + 90 ? Number(b.guests) || 0 : 0); }, 0);
+  const s = toM(slot);
+  return 50 - Math.max(occ(s), occ(s + 30), occ(s + 60));
+}
 function demoChoiceDelta(dish, choices) {
   if (!dish.choices || !dish.choices.length) return { delta: 0, label: "" };
   let delta = 0; const labels = [];
@@ -144,10 +153,21 @@ async function demoApi(path, opts) {
   }
   if (path === "/api/place-booking") {
     const list = demoBookingsLoad();
+    const rem = demoRemaining(list.filter((b) => b.booking_date === body.date && ["new", "confirmed", "seated"].includes(b.status)), body.time);
+    if (rem < Number(body.guests)) throw new Error(rem <= 0 ? "Sorry, that time is fully booked — please pick another time" : `Sorry, only ${rem} seat${rem === 1 ? "" : "s"} left at that time — please pick another time`);
     const id = list.length ? Math.max(...list.map((b) => b.id)) + 1 : 1;
-    const bk = { id, code: "BK-" + String(id).padStart(3, "0"), first_name: body.firstName, last_name: body.lastName || "", phone: body.phone, email: body.email, booking_date: body.date, booking_time: body.time, guests: body.guests, seating: body.seating || "standard", occasion: body.occasion || "", special_request: body.specialRequest || "", sms_updates: !!body.smsUpdates, status: "new", created_at: new Date().toISOString() };
+    const bk = { id, code: "BK-" + String(id).padStart(3, "0"), first_name: body.firstName, last_name: body.lastName || "", phone: body.phone, email: body.email, booking_date: body.date, booking_time: body.time, guests: body.guests, seating: "standard", occasion: body.occasion || "", special_request: body.specialRequest || "", sms_updates: !!body.smsUpdates, status: "new", created_at: new Date().toISOString() };
     list.push(bk); demoBookingsSave(list);
     return { ok: true, code: bk.code, date: bk.booking_date, time: bk.booking_time, guests: bk.guests, seating: bk.seating };
+  }
+  if (path.startsWith("/api/booking-availability")) {
+    const m = path.match(/date=(\d{4}-\d{2}-\d{2})/);
+    const date = m ? m[1] : "";
+    if (!date) throw new Error("A valid date is required");
+    const list = demoBookingsLoad().filter((b) => b.booking_date === date && ["new", "confirmed", "seated"].includes(b.status));
+    const slots = {};
+    for (const s of BOOKING_SLOTS) slots[s] = { remaining: demoRemaining(list, s) };
+    return { ok: true, date, capacity: 50, slots };
   }
   if (path === "/api/list-bookings") {
     const list = demoBookingsLoad().sort((a, b) => (a.booking_date + a.booking_time).localeCompare(b.booking_date + b.booking_time));
@@ -209,9 +229,40 @@ function setQty(key, qty) {
 }
 function setNote(key, note) { if (cart[key]) cart[key].note = note.slice(0, 300); }
 
+// ---------- booking availability (50 seats, 90-min seating, overlap-aware) ----------
+// The server (/api/booking-availability) is the source of truth; the widget
+// only hides/greys full slots. A slot that cannot fit the party is disabled.
+let availability = null; // { date, capacity, slots: { "HH:MM": { remaining } } }
+async function loadAvailability(dateStr) {
+  try {
+    const res = await api("/api/booking-availability?date=" + dateStr);
+    availability = res.date === dateStr ? res : null;
+  } catch { availability = null; }
+  return availability;
+}
+function slotRemaining(slot) {
+  return availability && availability.slots && availability.slots[slot] ? availability.slots[slot].remaining : SEAT_CAPACITY;
+}
+function timeOption(s, selected) {
+  const r = slotRemaining(s);
+  const label = r <= 0 ? `${fmtTime12(s)} — Full` : r < SEAT_CAPACITY ? `${fmtTime12(s)} (${r} left)` : fmtTime12(s);
+  return `<option value="${s}"${selected ? " selected" : ""}${r <= 0 ? " disabled" : ""}>${label}</option>`;
+}
+async function refreshWidgetTimes() {
+  const sel = $("#bkTime");
+  if (!sel) return;
+  await loadAvailability(bookingDraft.date);
+  if (!$("#bkTime")) return;
+  sel.innerHTML = BOOKING_SLOTS.map((s) => timeOption(s, s === bookingDraft.time)).join("");
+  if (slotRemaining(bookingDraft.time) <= 0) {
+    const first = BOOKING_SLOTS.find((s) => slotRemaining(s) > 0);
+    if (first) { bookingDraft.time = first; sel.value = first; }
+  }
+}
+
 // ---------- booking: homepage widget + 2-step panel ----------
 // Step 0 (widget): date / time / guests + gold "Find a table".
-// Step 1 (panel): time grid (past slots greyed out) + seating Standard/Outdoor.
+// Step 1 (panel): time grid (past slots greyed out, full slots show seats left).
 // Step 2 (panel): details — first/last name, phone*, email*, occasion,
 //   special request, SMS checkbox. Table held 5 min, kept 1h30, 10-min grace.
 function renderBookingWidget() {
@@ -225,12 +276,15 @@ function renderBookingWidget() {
       <p class="book-sub">Open 7 days · Instant confirmation — no card, no sign-in</p>
       <div class="book-fields">
         <label>Date<input type="date" id="bkDate" min="${todayStr()}" value="${esc(bookingDraft.date)}"></label>
-        <label>Time<select id="bkTime">${BOOKING_SLOTS.map((s) => `<option value="${s}"${bookingDraft.time === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select></label>
+        <label>Time<select id="bkTime">${BOOKING_SLOTS.map((s) => timeOption(s, s === bookingDraft.time)).join("")}</select></label>
         <label>Guests<select id="bkGuests">${guestOpts}</select></label>
         <button class="cta-gold" type="button" id="findTableBtn">Find a table</button>
       </div>
       <p class="error" id="bkWidgetErr" hidden></p>
     </section>`;
+  $("#bkDate").onchange = () => { bookingDraft.date = $("#bkDate").value || todayStr(); refreshWidgetTimes(); };
+  $("#bkTime").onchange = () => { bookingDraft.time = $("#bkTime").value; };
+  refreshWidgetTimes();
   $("#findTableBtn").onclick = () => {
     const err = $("#bkWidgetErr");
     bookingDraft.date = $("#bkDate").value || todayStr();
@@ -251,19 +305,21 @@ function timeSlotDisabled(dateStr, slot) {
   const [h, m] = slot.split(":").map(Number);
   return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
 }
-function openBookingStep1() {
+async function openBookingStep1() {
   const d = bookingDraft;
+  await loadAvailability(d.date);
   const grid = BOOKING_SLOTS.map((s) => {
-    const dis = timeSlotDisabled(d.date, s);
-    return `<button type="button" class="slot${d.time === s ? " active" : ""}" data-slot="${s}"${dis ? " disabled" : ""}>${fmtTime12(s)}</button>`;
+    const dis = timeSlotDisabled(d.date, s) || slotRemaining(s) < d.guests;
+    const r = slotRemaining(s);
+    const tag = r < SEAT_CAPACITY ? ` · ${r <= 0 ? "Full" : r + " left"}` : "";
+    return `<button type="button" class="slot${d.time === s ? " active" : ""}" data-slot="${s}"${dis ? " disabled" : ""}>${fmtTime12(s)}${tag}</button>`;
   }).join("");
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
     <h2 class="serif">Find a table</h2>
     <p><b>${fmtDateShort(d.date)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b> · <button class="note-link" type="button" id="bkChangeBtn">Change</button></p>
     <label>Pick a time</label>
     <div class="slot-grid">${grid}</div>
-    <label>Seating</label>
-    <div class="seg"><button type="button" id="seatStandard" class="${d.seating === "standard" ? "active" : ""}">Standard</button><button type="button" id="seatOutdoor" class="${d.seating === "outdoor" ? "active" : ""}">Outdoor</button></div>
+    ${d.guests > LARGE_PARTY ? `<p class="warn">Parties over 6 need confirmation from our team — we'll call you to confirm so we can serve you well.</p>` : ""}
     <p class="cat-note">Your table is held for 5 minutes while you confirm. We keep your table for 1 hour 30 minutes, with a 10-minute grace period after your reservation time.</p>
     <p class="error" id="bkErr" hidden></p>
     <button class="primary" type="button" id="bkToStep2">Continue</button>
@@ -273,13 +329,14 @@ function openBookingStep1() {
     bookingDraft.time = b.dataset.slot;
     panelRoot.querySelectorAll("[data-slot]").forEach((x) => x.classList.toggle("active", x === b));
   });
-  $("#seatStandard").onclick = (e) => { bookingDraft.seating = "standard"; e.target.classList.add("active"); $("#seatOutdoor").classList.remove("active"); };
-  $("#seatOutdoor").onclick = (e) => { bookingDraft.seating = "outdoor"; e.target.classList.add("active"); $("#seatStandard").classList.remove("active"); };
   $("#bkChangeBtn").onclick = () => { panelRoot.innerHTML = ""; const w = $("#bookWidgetCard"); if (w) scrollToEl(w, { behavior: "smooth", block: "center" }); };
   $("#bkCancel").onclick = () => { panelRoot.innerHTML = ""; };
   $("#bkToStep2").onclick = () => {
     if (timeSlotDisabled(bookingDraft.date, bookingDraft.time)) {
       const err = $("#bkErr"); err.textContent = "That time has already passed — please pick a later time."; err.hidden = false; return;
+    }
+    if (slotRemaining(bookingDraft.time) < bookingDraft.guests) {
+      const err = $("#bkErr"); err.textContent = "Sorry, that time is fully booked for your party — please pick another time."; err.hidden = false; return;
     }
     openBookingStep2();
   };
@@ -288,7 +345,7 @@ function openBookingStep2() {
   const d = bookingDraft;
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
     <h2 class="serif">Add your details</h2>
-    <p><b>${fmtDateShort(d.date)}</b> · <b>${fmtTime12(d.time)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b> · <b>${d.seating === "outdoor" ? "Outdoor" : "Standard"}</b></p>
+    <p><b>${fmtDateShort(d.date)}</b> · <b>${fmtTime12(d.time)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b></p>
     <label for="bkFirst">First name *</label><input id="bkFirst" maxlength="40" placeholder="e.g. Minh" autocomplete="given-name">
     <label for="bkLast">Last name</label><input id="bkLast" maxlength="40" placeholder="e.g. Le" autocomplete="family-name">
     <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx" autocomplete="tel">
@@ -298,6 +355,7 @@ function openBookingStep2() {
     <label for="bkRequest">Special request (optional)</label>
     <textarea id="bkRequest" rows="2" maxlength="500" placeholder="e.g. High chair, quiet corner…"></textarea>
     <label class="check-row"><input type="checkbox" id="bkSms"> Text me updates about my booking</label>
+    ${d.guests > LARGE_PARTY ? `<p class="warn">Parties over 6 need confirmation from our team — we'll call you to confirm your booking so we can serve you well.</p>` : ""}
     <p class="cat-note">No card or payment needed. Your table is held for 5 minutes while you confirm.</p>
     <p class="error" id="bkErr2" hidden></p>
     <button class="primary" type="button" id="bkConfirmBtn">Confirm booking</button>
@@ -321,10 +379,12 @@ function openBookingStep2() {
         specialRequest: $("#bkRequest").value, smsUpdates: $("#bkSms").checked
       }) });
       panelRoot.innerHTML = `<div class="panel"><div class="panel-inner" style="text-align:center">
-        <h2 class="serif">Table booked — thank you!</h2>
+        <h2 class="serif">${res.guests > LARGE_PARTY ? "Thanks — we'll call to confirm!" : "Table booked — thank you!"}</h2>
         <p>Your booking code is</p><p class="success-code">${esc(res.code)}</p>
-        <p><b>${fmtDateShort(res.date)}</b> · <b>${fmtTime12(res.time)}</b> · <b>${res.guests} guest${res.guests > 1 ? "s" : ""}</b> · <b>${res.seating === "outdoor" ? "Outdoor" : "Standard"}</b></p>
-        <p>Please show this code when you arrive. We may contact you on this number if anything changes.</p>
+        <p><b>${fmtDateShort(res.date)}</b> · <b>${fmtTime12(res.time)}</b> · <b>${res.guests} guest${res.guests > 1 ? "s" : ""}</b></p>
+        ${res.guests > LARGE_PARTY
+          ? `<p><b>Our team will call you to confirm</b> — parties over 6 need staff confirmation so we can serve you well. Please keep your phone handy.</p>`
+          : `<p>Please show this code when you arrive. We may contact you on this number if anything changes.</p>`}
         <button class="primary" type="button" id="bkDoneBtn">Done</button>
       </div></div>`;
       $("#bkDoneBtn").onclick = () => { panelRoot.innerHTML = ""; };
@@ -688,7 +748,7 @@ function bookingCard(b) {
   if (b.status !== "done" && b.status !== "cancelled") actions.push(`<button class="btn-danger" type="button" data-bmove="${b.id}:cancelled">Cancel</button>`);
   if (b.status === "cancelled") actions.push(`<button class="btn-ghost" type="button" data-bmove="${b.id}:new">Reopen</button>`);
   return `<div class="order-card front">
-    <div class="meta"><b>${esc(b.code)}</b><span class="status ${b.status}">${statusLabel(b.status)}</span><span>${fmtDateShort(b.booking_date)} · ${fmtTime12(b.booking_time)}</span><span>${b.guests} guest${b.guests > 1 ? "s" : ""}</span><span>${b.seating === "outdoor" ? "Outdoor" : "Standard"}</span></div>
+    <div class="meta"><b>${esc(b.code)}</b><span class="status ${b.status}">${statusLabel(b.status)}</span>${b.guests > LARGE_PARTY && b.status === "new" ? `<span class="badge-large">👥 Large party — call to confirm</span>` : ""}<span>${fmtDateShort(b.booking_date)} · ${fmtTime12(b.booking_time)}</span><span>${b.guests} guest${b.guests > 1 ? "s" : ""}</span><span>${b.seating === "outdoor" ? "Outdoor" : "Standard"}</span></div>
     <p><b>${esc(b.first_name)} ${esc(b.last_name)}</b> · ${esc(b.phone)} · ${esc(b.email)}${b.sms_updates ? " · 📱 SMS updates" : ""}</p>
     ${b.occasion ? `<div>🎉 Occasion: ${esc(b.occasion)}</div>` : ""}
     ${b.special_request ? `<div class="order-note"><b>Request:</b> ${esc(b.special_request)}</div>` : ""}
@@ -702,6 +762,14 @@ function renderBoard() {
   const newCount = orders.filter((o) => o.status === "new").length;
   const readyCount = orders.filter((o) => o.status === "ready").length;
   const upcomingBookings = bookings.filter((b) => ["new", "confirmed"].includes(b.status)).length;
+  const largeNew = bookings.filter((b) => b.status === "new" && b.guests > LARGE_PARTY).length;
+  // Seats-left summary for today on the bookings tab (availability endpoint).
+  if (showBookings && (!availability || availability.date !== todayStr())) {
+    loadAvailability(todayStr()).then(() => { if (boardTab === "bookings" && station !== "kitchen") renderBoard(); });
+  }
+  const seatsSummary = showBookings && availability && availability.date === todayStr()
+    ? `<p class="cat-note">Seats left today — ${BOOKING_SLOTS.filter((s) => slotRemaining(s) < SEAT_CAPACITY).map((s) => `${fmtTime12(s)}: ${slotRemaining(s)}`).join(" · ") || `all ${SEAT_CAPACITY} seats free at every time`}.</p>`
+    : "";
   const orderFilters = isKitchen
     ? [["all", "All active"], ["new", "New"], ["preparing", "Preparing"], ["ready", "Ready"]]
     : [["all", "All"], ["new", "New"], ["preparing", "Preparing"], ["ready", "Ready"], ["done", "Done"], ["cancelled", "Cancelled"]];
@@ -728,7 +796,8 @@ function renderBoard() {
     ${!isKitchen ? `<div class="board-tabs"><button type="button" data-tab="orders" class="${boardTab === "orders" ? "active" : ""}">Orders</button><button type="button" data-tab="bookings" class="${boardTab === "bookings" ? "active" : ""}">Bookings${upcomingBookings ? ` (${upcomingBookings})` : ""}</button></div>` : ""}
     ${isKitchen && newCount ? `<div class="banner">${newCount} new order${newCount > 1 ? "s" : ""} waiting to start preparing.</div>` : ""}
     ${!isKitchen && !showBookings && readyCount ? `<div class="banner">🛎️ ${readyCount} order${readyCount > 1 ? "s are" : " is"} ready to collect / serve — shown first below.</div>` : ""}
-    ${!isKitchen && showBookings && upcomingBookings ? `<div class="banner">📅 ${upcomingBookings} upcoming booking${upcomingBookings > 1 ? "s" : ""} to confirm.</div>` : ""}
+    ${!isKitchen && showBookings && upcomingBookings ? `<div class="banner">📅 ${upcomingBookings} upcoming booking${upcomingBookings > 1 ? "s" : ""} to confirm.${largeNew ? ` 👥 ${largeNew} large ${largeNew > 1 ? "parties need" : "party needs"} a call to confirm.` : ""}</div>` : ""}
+    ${seatsSummary}
     <div class="filters">${(showBookings ? bookingFilters : orderFilters).map(([id, label]) => `<button type="button" data-bfilter="${id}" class="${boardFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>
     ${listHtml}`;
   $("#switchStation").onclick = () => { station = isKitchen ? "front" : "kitchen"; sessionStorage.setItem("bb-shop-role", station); location.hash = "#shop/" + station; renderBoard(); };
