@@ -27,9 +27,15 @@ const MENU = [
   { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980 },
   { id: "com-ga-da-gion", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980 },
   { id: "com-bo-luc-lac", name: "Shaking Beef Cubes with Tomato Rice", priceCents: 2080 },
-  { id: "com-bo-xa-ot", name: "Lemongrass Chilli Chicken or Beef Rice", priceCents: 2080 },
-  { id: "ga-xao-la-que", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280 },
-  { id: "xao-sot-chef", name: "Stir-Fry with Chef's Sauce", priceCents: 2280 },
+  { id: "com-bo-xa-ot", name: "Lemongrass Chilli Chicken or Beef Rice", priceCents: 2080,
+    choices: [{ id: "protein", label: "Chicken or beef", required: true, options: [{ label: "Chicken", delta: 0 }, { label: "Beef", delta: 0 }] }] },
+  { id: "ga-xao-la-que", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280,
+    choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
+  { id: "xao-sot-chef", name: "Stir-Fry with Chef's Sauce", priceCents: 2280,
+    choices: [
+      { id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 300 }] },
+      { id: "sauce", label: "Sauce", required: true, options: [{ label: "Mongolian", delta: 0 }, { label: "Oyster", delta: 0 }, { label: "Satay", delta: 0 }] }
+    ] },
   { id: "muc-rang-muoi", name: "Salt & Pepper Calamari", priceCents: 2280 },
   { id: "tom-rang-muoi", name: "Salt & Pepper Prawn", priceCents: 2380 },
   { id: "suon-rang-muoi", name: "Salt & Pepper Pork", priceCents: 2180 },
@@ -38,10 +44,16 @@ const MENU = [
   { id: "noodle-soup-pork-chop", name: "Grilled Pork Chop Noodle Soup", priceCents: 1980 },
   { id: "noodle-soup-wonton-charsiu", name: "Char Siu Pork & Wontons Noodle Soup", priceCents: 2080 },
   { id: "noodle-soup-seafood", name: "Combination Seafood Noodle Soup", priceCents: 2080 },
-  { id: "mi-kho", name: "Dry Noodles (Egg or Flat Rice)", priceCents: 2080 },
+  { id: "mi-kho", name: "Dry Noodles (Egg or Flat Rice)", priceCents: 2080,
+    choices: [
+      { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodles", delta: 0 }, { label: "Flat rice noodles", delta: 0 }] },
+      { id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }
+    ] },
   { id: "mi-kho-ga-rang-muoi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080 },
-  { id: "mi-xao-hu-tieu", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080 },
-  { id: "mi-xao-trung", name: "Crispy or Soft Egg Noodles in Oyster Sauce", priceCents: 2080 },
+  { id: "mi-xao-hu-tieu", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080,
+    choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
+  { id: "mi-xao-trung", name: "Crispy or Soft Egg Noodles in Oyster Sauce", priceCents: 2080,
+    choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
   { id: "goi-cuon-dau-hu", name: "Vietnamese Tofu Summer Rolls (2pcs)", priceCents: 980 },
   { id: "dau-hu-satay", name: "Wok Stir-Fried Tofu in Satay Sauce", priceCents: 2180 },
   { id: "dau-hu-rang-muoi", name: "Salt & Pepper Tofu", priceCents: 2080 },
@@ -86,6 +98,17 @@ const ALLOWED_MOVES = {
   new: ["preparing", "cancelled"],
   preparing: ["ready", "cancelled"],
   ready: ["done", "cancelled"],
+  done: [],
+  cancelled: ["new"]
+};
+
+// Table bookings (OpenTable-style flow, self-hosted).
+// Statuses: new -> confirmed -> seated -> done. Cancel/reopen as for orders.
+const BOOKING_STATUSES = ["new", "confirmed", "seated", "done", "cancelled"];
+const ALLOWED_BOOKING_MOVES = {
+  new: ["confirmed", "cancelled"],
+  confirmed: ["seated", "cancelled"],
+  seated: ["done", "cancelled"],
   done: [],
   cancelled: ["new"]
 };
@@ -164,4 +187,4 @@ function bearerToken(req) {
   return h.startsWith("Bearer ") ? h.slice(7) : "";
 }
 
-module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };
+module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };

@@ -1,28 +1,103 @@
-/* Basil and Broth — customer ordering + shop boards (Kitchen / Front).
+/* Basil and Broth — customer ordering + bookings + shop boards (Kitchen / Front).
    Single-page app, no build step. Prices shown here are display-only;
-   the server recomputes every total from its own menu copy. */
+   the server recomputes every total from its own menu copy.
+   Booking flow mirrors OpenTable (date + 30-min time grid + guests, then
+   details); ordering mirrors Oolio pickup (fulfilment + ASAP/scheduled) with
+   our own Delivery option added — no third-party accounts. */
 "use strict";
 const MENU = window.BB_MENU;
 const ALL = MENU.allDishes;
 const byId = Object.fromEntries(ALL.map((d) => [d.id, d]));
 const $ = (s, r) => (r || document).querySelector(s);
 const app = $("#app"), cartBar = $("#cartBar"), panelRoot = $("#panelRoot");
+const bookWidget = $("#bookWidget");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Search normalisation: "pho" must match "Phở" (strip diacritics, lowercase).
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const money = (c) => c === null || c === undefined ? "Ask us" : "$" + (c / 100).toFixed(2);
 const fmtClock = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
 const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmtDateShort = (isoDate) => {
+  const d = new Date(isoDate + "T00:00:00");
+  return isNaN(d) ? isoDate : d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+};
+const fmtTime12 = (hhmm) => {
+  const [h, m] = String(hhmm).split(":").map(Number);
+  if (isNaN(h)) return hhmm;
+  const d = new Date(); d.setHours(h, m || 0, 0, 0);
+  return d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).toLowerCase();
+};
+const todayStr = () => {
+  const t = new Date();
+  return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+};
+const fmtSched = (iso) => {
+  if (!iso) return "ASAP";
+  const d = new Date(iso);
+  const isToday = d.toDateString() === new Date().toDateString();
+  return (isToday ? "Today" : fmtDateShort(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"))) + ", " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }).toLowerCase();
+};
+// Guarded scroll (jsdom / old browsers may not implement scrollIntoView).
+const scrollToEl = (el, opts) => { if (el && typeof el.scrollIntoView === "function") el.scrollIntoView(opts || { behavior: "smooth" }); };
+
+// ---------- config ----------
+// Opening hours confirmed by Van 2026-12-11: lunch 11:00-15:00, dinner 17:00-21:30, daily.
+// Booking slots: 30-min grid, last slot 30 min before each session closes
+// (lunch 11:00-14:30, dinner 17:00-21:00).
+// Delivery has NO fee in v1 (nothing invented) — ask Van before charging one.
+const SESSIONS = [{ open: "11:00", close: "15:00" }, { open: "17:00", close: "21:30" }];
+const HOURS_LABEL = "11:00am – 3:00pm & 5:00pm – 9:30pm";
+const SHOP_PHONE = "(02) 9420 5885";
+const BOOKING_SLOTS = (() => {
+  const out = [];
+  const push = (m) => out.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+  for (const s of SESSIONS) {
+    const [oh, om] = s.open.split(":").map(Number);
+    const [ch, cm] = s.close.split(":").map(Number);
+    for (let m = oh * 60 + om; m <= ch * 60 + cm - 30; m += 30) push(m);
+  }
+  return out;
+})();
+const OCCASIONS = ["None", "Birthday", "Anniversary", "Business meal", "Date night", "Celebration", "Other"];
+
+function isOpenNow(now) {
+  const d = now || new Date();
+  const mins = d.getHours() * 60 + d.getMinutes();
+  return SESSIONS.some((s) => {
+    const [oh, om] = s.open.split(":").map(Number);
+    const [ch, cm] = s.close.split(":").map(Number);
+    return mins >= oh * 60 + om && mins < ch * 60 + cm;
+  });
+}
+function nextSlotToday() {
+  const d = new Date();
+  let m = d.getHours() * 60 + d.getMinutes();
+  m = Math.ceil((m + 1) / 30) * 30;
+  const s = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  return BOOKING_SLOTS.includes(s) ? s : BOOKING_SLOTS[0];
+}
 
 // ---------- state ----------
-let cart = {}; // dishId -> { qty, note }
+let cart = {}; // lineKey -> { dishId, qty, note, choices: [{groupId, option}], choiceLabel, choiceDelta }
 let filter = "all";
+let searchQ = "";
 let view = "menu"; // menu | shop-pin | shop-pick | board
 let station = sessionStorage.getItem("bb-shop-role") || null;
 let token = sessionStorage.getItem("bb-shop-token") || null;
 let orders = [];
+let bookings = [];
 let boardFilter = "all";
+let boardTab = "orders"; // front board: orders | bookings
 let demo = false;
 let lastOrder = null;
+// Ordering fulfilment (Oolio-style): pickup / dine-in / delivery; ASAP vs scheduled.
+let fulfilment = "pickup";
+let whenMode = "asap"; // asap | scheduled
+let schedDate = todayStr();
+let schedTime = nextSlotToday();
+// Booking draft (shared between the homepage widget and the booking panel).
+let bookingDraft = { date: todayStr(), time: "19:00", guests: 2, seating: "standard" };
 
 // ---------- API client (live Supabase via /api/*, or demo mode in-browser) ----------
 async function api(path, opts) {
@@ -35,16 +110,55 @@ async function api(path, opts) {
 function demoKey() { return "bb-demo-orders"; }
 function demoLoad() { try { return JSON.parse(localStorage.getItem(demoKey()) || "[]"); } catch { return []; } }
 function demoSave(list) { localStorage.setItem(demoKey(), JSON.stringify(list)); }
+function demoBookingsKey() { return "bb-demo-bookings"; }
+function demoBookingsLoad() { try { return JSON.parse(localStorage.getItem(demoBookingsKey()) || "[]"); } catch { return []; } }
+function demoBookingsSave(list) { localStorage.setItem(demoBookingsKey(), JSON.stringify(list)); }
+function demoChoiceDelta(dish, choices) {
+  if (!dish.choices || !dish.choices.length) return { delta: 0, label: "" };
+  let delta = 0; const labels = [];
+  for (const g of dish.choices) {
+    const picked = (choices || []).find((c) => c && c.groupId === g.id);
+    if (!picked) continue;
+    const opt = g.options.find((o) => o.label === picked.option);
+    if (opt) { delta += opt.delta || 0; labels.push(opt.label); }
+  }
+  return { delta, label: labels.join(" · ") };
+}
 async function demoApi(path, opts) {
   const body = opts && opts.body ? JSON.parse(opts.body) : {};
   if (path === "/api/place-order") {
     const list = demoLoad();
     const id = list.length ? Math.max(...list.map((o) => o.id)) + 1 : 1;
-    const total = body.items.reduce((s, it) => s + (byId[it.dishId]?.priceCents || 0) * it.qty, 0);
-    const order = { id, code: "BB-" + String(id).padStart(3, "0"), customer_name: body.name, phone: body.phone, order_type: body.orderType, order_note: body.orderNote || "", status: "new", total_cents: total, has_ask_items: body.items.some((it) => byId[it.dishId]?.priceCents === null), created_at: new Date().toISOString(), started_at: null, ready_at: null,
-      items: body.items.map((it) => ({ dish_id: it.dishId, dish_name: byId[it.dishId]?.name || it.dishId, qty: it.qty, price_cents: byId[it.dishId]?.priceCents ?? null, note: it.note || "" })) };
+    let total = 0;
+    const items = body.items.map((it) => {
+      const d = byId[it.dishId];
+      const { delta, label } = demoChoiceDelta(d || {}, it.choices || []);
+      const unit = d && d.priceCents !== null ? d.priceCents + delta : null;
+      if (unit !== null) total += unit * it.qty;
+      const fullNote = [label ? "Choice: " + label : "", it.note || ""].filter(Boolean).join(" — ");
+      return { dish_id: it.dishId, dish_name: d?.name || it.dishId, qty: it.qty, price_cents: unit, note: fullNote };
+    });
+    const order = { id, code: "BB-" + String(id).padStart(3, "0"), customer_name: body.name, phone: body.phone, order_type: body.orderType, order_note: body.orderNote || "", delivery_address: body.deliveryAddress || "", scheduled_at: body.scheduledAt || null, status: "new", total_cents: total, has_ask_items: body.items.some((it) => byId[it.dishId]?.priceCents === null), created_at: new Date().toISOString(), started_at: null, ready_at: null, items };
     list.unshift(order); demoSave(list);
-    return { ok: true, code: order.code, totalCents: total, hasAskItems: order.has_ask_items, createdAt: order.created_at };
+    return { ok: true, code: order.code, totalCents: total, hasAskItems: order.has_ask_items, createdAt: order.created_at, orderType: order.order_type, scheduledAt: order.scheduled_at, deliveryAddress: order.delivery_address };
+  }
+  if (path === "/api/place-booking") {
+    const list = demoBookingsLoad();
+    const id = list.length ? Math.max(...list.map((b) => b.id)) + 1 : 1;
+    const bk = { id, code: "BK-" + String(id).padStart(3, "0"), first_name: body.firstName, last_name: body.lastName || "", phone: body.phone, email: body.email, booking_date: body.date, booking_time: body.time, guests: body.guests, seating: body.seating || "standard", occasion: body.occasion || "", special_request: body.specialRequest || "", sms_updates: !!body.smsUpdates, status: "new", created_at: new Date().toISOString() };
+    list.push(bk); demoBookingsSave(list);
+    return { ok: true, code: bk.code, date: bk.booking_date, time: bk.booking_time, guests: bk.guests, seating: bk.seating };
+  }
+  if (path === "/api/list-bookings") {
+    const list = demoBookingsLoad().sort((a, b) => (a.booking_date + a.booking_time).localeCompare(b.booking_date + b.booking_time));
+    return { ok: true, bookings: list };
+  }
+  if (path === "/api/update-booking-status") {
+    const list = demoBookingsLoad(); const b = list.find((x) => x.id === Number(body.bookingId));
+    if (!b) throw new Error("Booking not found");
+    const allowed = { new: ["confirmed", "cancelled"], confirmed: ["seated", "cancelled"], seated: ["done", "cancelled"], done: [], cancelled: ["new"] };
+    if (!allowed[b.status].includes(body.status)) throw new Error("Cannot move booking from " + b.status + " to " + body.status);
+    b.status = body.status; demoBookingsSave(list); return { ok: true };
   }
   if (path === "/api/shop-login") {
     if (String(body.pin) !== "2580") throw new Error("Incorrect PIN");
@@ -66,59 +180,324 @@ async function demoApi(path, opts) {
 }
 
 // ---------- cart ----------
+// Line key: dishId alone for plain dishes, dishId + choices for dishes with
+// modifiers, so the same dish with different choices stays separate lines.
+function lineKey(dishId, choices) {
+  if (!choices || !choices.length) return dishId;
+  return dishId + "|" + choices.map((c) => c.groupId + "=" + c.option).join("|");
+}
 function cartCount() { return Object.values(cart).reduce((s, c) => s + c.qty, 0); }
-function cartPricedTotal() { return Object.entries(cart).reduce((s, [id, c]) => s + (byId[id].priceCents || 0) * c.qty, 0); }
-function cartHasAsk() { return Object.keys(cart).some((id) => byId[id].priceCents === null); }
-function setQty(id, qty) {
-  if (qty <= 0) delete cart[id];
-  else cart[id] = { qty, note: (cart[id] || {}).note || "" };
+function lineUnitPrice(c) { const d = byId[c.dishId]; return d && d.priceCents !== null ? d.priceCents + (c.choiceDelta || 0) : null; }
+function cartPricedTotal() { return Object.values(cart).reduce((s, c) => { const u = lineUnitPrice(c); return s + (u === null ? 0 : u * c.qty); }, 0); }
+function cartHasAsk() { return Object.values(cart).some((c) => byId[c.dishId]?.priceCents === null); }
+function addToCart(dishId, qty, note, choices) {
+  const d = byId[dishId]; if (!d) return;
+  const { delta, label } = demoChoiceDelta(d, choices || []);
+  const key = lineKey(dishId, choices || []);
+  const prev = cart[key];
+  cart[key] = { dishId, qty: (prev?.qty || 0) + qty, note: note || prev?.note || "", choices: choices || [], choiceLabel: label, choiceDelta: delta };
+  renderMenu(); renderCartBar();
+  if (document.querySelector("#placeBtn")) openCart();
+}
+function setQty(key, qty) {
+  if (qty <= 0) delete cart[key];
+  else cart[key] = { ...cart[key], qty };
   renderMenu(); renderCartBar();
   // If the "Your order" panel is open, refresh it so the qty, line totals
   // and grand total update live (openCart keeps name/phone/note typed so far).
   if (document.querySelector("#placeBtn")) openCart();
 }
-function setNote(id, note) { if (cart[id]) cart[id].note = note.slice(0, 300); }
+function setNote(key, note) { if (cart[key]) cart[key].note = note.slice(0, 300); }
+
+// ---------- booking: homepage widget + 2-step panel ----------
+// Step 0 (widget): date / time / guests + gold "Find a table".
+// Step 1 (panel): time grid (past slots greyed out) + seating Standard/Outdoor.
+// Step 2 (panel): details — first/last name, phone*, email*, occasion,
+//   special request, SMS checkbox. Table held 5 min, kept 1h30, 10-min grace.
+function renderBookingWidget() {
+  if (!bookWidget) return;
+  bookWidget.hidden = view !== "menu";
+  const guestOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${bookingDraft.guests === i + 1 ? " selected" : ""}>${i + 1} guest${i ? "s" : ""}</option>`).join("")
+    + `<option value="13plus"${bookingDraft.guests === "13plus" ? " selected" : ""}>13+ (call us)</option>`;
+  bookWidget.innerHTML = `
+    <section class="book-widget" id="bookWidgetCard">
+      <h2 class="serif">Book a table</h2>
+      <p class="book-sub">Open 7 days · Instant confirmation — no card, no sign-in</p>
+      <div class="book-fields">
+        <label>Date<input type="date" id="bkDate" min="${todayStr()}" value="${esc(bookingDraft.date)}"></label>
+        <label>Time<select id="bkTime">${BOOKING_SLOTS.map((s) => `<option value="${s}"${bookingDraft.time === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select></label>
+        <label>Guests<select id="bkGuests">${guestOpts}</select></label>
+        <button class="cta-gold" type="button" id="findTableBtn">Find a table</button>
+      </div>
+      <p class="error" id="bkWidgetErr" hidden></p>
+    </section>`;
+  $("#findTableBtn").onclick = () => {
+    const err = $("#bkWidgetErr");
+    bookingDraft.date = $("#bkDate").value || todayStr();
+    bookingDraft.time = $("#bkTime").value;
+    const g = $("#bkGuests").value;
+    bookingDraft.guests = g === "13plus" ? "13plus" : Number(g);
+    if (bookingDraft.guests === "13plus") {
+      err.textContent = `For parties of 13 or more, please call us on ${SHOP_PHONE} and we will arrange your table.`;
+      err.hidden = false; return;
+    }
+    err.hidden = true;
+    openBookingStep1();
+  };
+}
+function timeSlotDisabled(dateStr, slot) {
+  if (dateStr !== todayStr()) return false;
+  const now = new Date();
+  const [h, m] = slot.split(":").map(Number);
+  return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+}
+function openBookingStep1() {
+  const d = bookingDraft;
+  const grid = BOOKING_SLOTS.map((s) => {
+    const dis = timeSlotDisabled(d.date, s);
+    return `<button type="button" class="slot${d.time === s ? " active" : ""}" data-slot="${s}"${dis ? " disabled" : ""}>${fmtTime12(s)}</button>`;
+  }).join("");
+  panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
+    <h2 class="serif">Find a table</h2>
+    <p><b>${fmtDateShort(d.date)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b> · <button class="note-link" type="button" id="bkChangeBtn">Change</button></p>
+    <label>Pick a time</label>
+    <div class="slot-grid">${grid}</div>
+    <label>Seating</label>
+    <div class="seg"><button type="button" id="seatStandard" class="${d.seating === "standard" ? "active" : ""}">Standard</button><button type="button" id="seatOutdoor" class="${d.seating === "outdoor" ? "active" : ""}">Outdoor</button></div>
+    <p class="cat-note">Your table is held for 5 minutes while you confirm. We keep your table for 1 hour 30 minutes, with a 10-minute grace period after your reservation time.</p>
+    <p class="error" id="bkErr" hidden></p>
+    <button class="primary" type="button" id="bkToStep2">Continue</button>
+    <button class="ghost" type="button" id="bkCancel">Close</button>
+  </div></div>`;
+  panelRoot.querySelectorAll("[data-slot]").forEach((b) => b.onclick = () => {
+    bookingDraft.time = b.dataset.slot;
+    panelRoot.querySelectorAll("[data-slot]").forEach((x) => x.classList.toggle("active", x === b));
+  });
+  $("#seatStandard").onclick = (e) => { bookingDraft.seating = "standard"; e.target.classList.add("active"); $("#seatOutdoor").classList.remove("active"); };
+  $("#seatOutdoor").onclick = (e) => { bookingDraft.seating = "outdoor"; e.target.classList.add("active"); $("#seatStandard").classList.remove("active"); };
+  $("#bkChangeBtn").onclick = () => { panelRoot.innerHTML = ""; const w = $("#bookWidgetCard"); if (w) scrollToEl(w, { behavior: "smooth", block: "center" }); };
+  $("#bkCancel").onclick = () => { panelRoot.innerHTML = ""; };
+  $("#bkToStep2").onclick = () => {
+    if (timeSlotDisabled(bookingDraft.date, bookingDraft.time)) {
+      const err = $("#bkErr"); err.textContent = "That time has already passed — please pick a later time."; err.hidden = false; return;
+    }
+    openBookingStep2();
+  };
+}
+function openBookingStep2() {
+  const d = bookingDraft;
+  panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
+    <h2 class="serif">Add your details</h2>
+    <p><b>${fmtDateShort(d.date)}</b> · <b>${fmtTime12(d.time)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b> · <b>${d.seating === "outdoor" ? "Outdoor" : "Standard"}</b></p>
+    <label for="bkFirst">First name *</label><input id="bkFirst" maxlength="40" placeholder="e.g. Minh" autocomplete="given-name">
+    <label for="bkLast">Last name</label><input id="bkLast" maxlength="40" placeholder="e.g. Le" autocomplete="family-name">
+    <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx" autocomplete="tel">
+    <label for="bkEmail">Email *</label><input id="bkEmail" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
+    <label for="bkOccasion">Occasion (optional)</label>
+    <select id="bkOccasion">${OCCASIONS.map((o) => `<option value="${o === "None" ? "" : esc(o)}">${esc(o)}</option>`).join("")}</select>
+    <label for="bkRequest">Special request (optional)</label>
+    <textarea id="bkRequest" rows="2" maxlength="500" placeholder="e.g. High chair, quiet corner…"></textarea>
+    <label class="check-row"><input type="checkbox" id="bkSms"> Text me updates about my booking</label>
+    <p class="cat-note">No card or payment needed. Your table is held for 5 minutes while you confirm.</p>
+    <p class="error" id="bkErr2" hidden></p>
+    <button class="primary" type="button" id="bkConfirmBtn">Confirm booking</button>
+    <button class="ghost" type="button" id="bkBackBtn">← Back</button>
+  </div></div>`;
+  $("#bkBackBtn").onclick = openBookingStep1;
+  $("#bkConfirmBtn").onclick = async () => {
+    const err = $("#bkErr2");
+    const firstName = $("#bkFirst").value.trim();
+    const lastName = $("#bkLast").value.trim();
+    const phone = $("#bkPhone").value.trim();
+    const email = $("#bkEmail").value.trim();
+    if (!firstName) { err.textContent = "Please enter your first name."; err.hidden = false; return; }
+    if (phone.length < 6) { err.textContent = "Please enter a phone number (at least 6 digits)."; err.hidden = false; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email."; err.hidden = false; return; }
+    try {
+      const res = await api("/api/place-booking", { method: "POST", body: JSON.stringify({
+        firstName, lastName, phone, email,
+        date: bookingDraft.date, time: bookingDraft.time, guests: bookingDraft.guests,
+        seating: bookingDraft.seating, occasion: $("#bkOccasion").value,
+        specialRequest: $("#bkRequest").value, smsUpdates: $("#bkSms").checked
+      }) });
+      panelRoot.innerHTML = `<div class="panel"><div class="panel-inner" style="text-align:center">
+        <h2 class="serif">Table booked — thank you!</h2>
+        <p>Your booking code is</p><p class="success-code">${esc(res.code)}</p>
+        <p><b>${fmtDateShort(res.date)}</b> · <b>${fmtTime12(res.time)}</b> · <b>${res.guests} guest${res.guests > 1 ? "s" : ""}</b> · <b>${res.seating === "outdoor" ? "Outdoor" : "Standard"}</b></p>
+        <p>Please show this code when you arrive. We may contact you on this number if anything changes.</p>
+        <button class="primary" type="button" id="bkDoneBtn">Done</button>
+      </div></div>`;
+      $("#bkDoneBtn").onclick = () => { panelRoot.innerHTML = ""; };
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  };
+}
+function openOrderChooser() {
+  panelRoot.innerHTML = `<div class="panel"><div class="panel-inner" style="text-align:center">
+    <h2 class="serif">Order from Basil and Broth</h2>
+    <p>How would you like your order?</p>
+    <button class="primary" type="button" id="chPickup">🥡 Pickup</button>
+    <button class="primary" type="button" id="chDinein" style="background:var(--accent)">🍽️ Dine-in</button>
+    <button class="primary" type="button" id="chDelivery" style="background:var(--gold);color:var(--accent-deep)">🛵 Delivery</button>
+    <button class="ghost" type="button" id="chClose">Close</button>
+  </div></div>`;
+  const pick = (f) => { fulfilment = f; panelRoot.innerHTML = ""; renderMenu(); scrollToEl(document.querySelector(".filters"), { behavior: "smooth" }); };
+  $("#chPickup").onclick = () => pick("pickup");
+  $("#chDinein").onclick = () => pick("dine-in");
+  $("#chDelivery").onclick = () => pick("delivery");
+  $("#chClose").onclick = () => { panelRoot.innerHTML = ""; };
+}
 
 // ---------- customer menu ----------
+function dishBadges(d) {
+  const tags = [];
+  if (d.best) tags.push('<span class="badge">★ Best Seller</span>');
+  (d.badges || []).forEach((b) => tags.push(`<span class="badge badge-tag">${esc(b)}</span>`));
+  return tags.join("");
+}
 function dishCard(d) {
-  const c = cart[d.id];
+  const key = d.id;
+  const c = cart[key];
+  const closed = !isOpenNow();
   const price = d.priceCents === null ? '<span class="ask">Ask us</span>' : `<span class="price">${money(d.priceCents)}</span>`;
-  return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}">
-    ${d.best ? '<span class="badge">★ Best Seller</span>' : ""}
+  const hasChoices = d.choices && d.choices.length > 0;
+  return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}${closed ? " closed" : ""}" data-open-dish="${d.id}">
+    ${dishBadges(d)}
     <img src="${d.img}" alt="${esc(d.name)}" loading="lazy">
     <div class="card-body">
       <h3>${esc(d.name)}</h3>
       <p class="desc">${esc(d.desc)}</p>
       <div class="price-row">${price}
-        ${c ? `<span class="qty-row"><button type="button" data-dec="${d.id}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${d.id}" aria-label="Add one">+</button></span>`
-            : `<button class="add-btn" type="button" data-add="${d.id}">Add · ${d.priceCents === null ? "Ask us" : money(d.priceCents)}</button>`}
+        ${closed ? `<span class="unavail">Unavailable</span>`
+          : c ? `<span class="qty-row"><button type="button" data-dec="${key}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${key}" aria-label="Add one">+</button></span>`
+          : `<button class="add-btn" type="button" data-add="${d.id}">${hasChoices ? "Choose options" : "Add · " + (d.priceCents === null ? "Ask us" : money(d.priceCents))}</button>`}
       </div>
-      ${c ? `<button class="note-link" type="button" data-note="${d.id}">＋ Add note${c.note ? " — “" + esc(c.note) + "”" : ""}</button>
-      <input class="note-input" data-noteinput="${d.id}" placeholder="e.g. Less spicy, no onion…" maxlength="300" value="${esc(c.note)}" hidden>` : ""}
+      ${c && c.choiceLabel ? `<p class="choice-label">${esc(c.choiceLabel)}</p>` : ""}
+      ${c ? `<button class="note-link" type="button" data-note="${key}">＋ Add note${c.note ? " — “" + esc(c.note) + "”" : ""}</button>
+      <input class="note-input" data-noteinput="${key}" placeholder="e.g. Less spicy, no onion…" maxlength="300" value="${esc(c.note)}" hidden>` : ""}
     </div></article>`;
+}
+function schedSummary() {
+  if (fulfilment === "dine-in") return "Dine-in · now";
+  const label = fulfilment === "delivery" ? "Delivery" : "Pickup";
+  return label + " · " + (whenMode === "asap" ? "ASAP" : fmtSched(schedDate + "T" + schedTime + ":00"));
 }
 function renderMenu() {
   if (view !== "menu") return;
+  if (bookWidget) bookWidget.hidden = false;
+  const closed = !isOpenNow();
   const cat = MENU.categories.find((c) => c.id === filter) || MENU.categories[0];
-  const dishes = MENU.dishes.filter((d) => filter === "all" || d.cat === filter);
-  const pl = MENU.priceList.filter((d) => filter === "all" || d.cat === filter);
+  const q = norm(searchQ.trim());
+  const matchQ = (d) => !q || norm(d.name).includes(q) || norm(d.desc).includes(q);
+  const dishes = MENU.dishes.filter((d) => (filter === "all" || d.cat === filter) && matchQ(d));
+  const pl = MENU.priceList.filter((d) => (filter === "all" || d.cat === filter) && matchQ(d));
   const heading = filter === "all" ? "Our menu" : cat.label;
+  const whenRow = fulfilment === "dine-in" ? "" : `
+    <div class="when-row"><span class="when-label">When?</span>
+      <div class="seg when-seg"><button type="button" id="whenAsap" class="${whenMode === "asap" ? "active" : ""}">ASAP</button><button type="button" id="whenSched" class="${whenMode === "scheduled" ? "active" : ""}">Schedule</button></div>
+      ${whenMode === "scheduled" ? `<input type="date" id="schedDate" min="${todayStr()}" value="${esc(schedDate)}"><select id="schedTime">${BOOKING_SLOTS.map((s) => `<option value="${s}"${schedTime === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select>` : ""}
+    </div>`;
   app.innerHTML = `
-    <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}</div>
+    ${closed ? `<div class="closed-banner">We're currently closed — check back later. You can still browse the menu. <span class="cat-note">Open ${HOURS_LABEL} daily.</span></div>` : ""}
+    <div class="fulfil-bar"><span class="fulfil-label">Order from…</span>
+      <div class="seg fulfil-seg">
+        <button type="button" data-fulfil="pickup" class="${fulfilment === "pickup" ? "active" : ""}">🥡 Pickup</button>
+        <button type="button" data-fulfil="dine-in" class="${fulfilment === "dine-in" ? "active" : ""}">🍽️ Dine-in</button>
+        <button type="button" data-fulfil="delivery" class="${fulfilment === "delivery" ? "active" : ""}">🛵 Delivery</button>
+      </div>
+    </div>
+    ${whenRow}
+    <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}
+      <input class="search-input" id="menuSearch" type="search" placeholder="Search dishes…" value="${esc(searchQ)}" aria-label="Search dishes">
+    </div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
-    <div class="grid">${dishes.map(dishCard).join("")}</div>
+    ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : `<p>No dishes match “${esc(searchQ)}”.</p>`}
     ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2><p class="cat-note">No photo yet — approved prices</p>
-      ${pl.map((d) => `<div class="pl-row"><div class="pl-info"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
+      ${pl.map((d) => `<div class="pl-row"><div class="pl-info" data-open-dish="${d.id}"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
         ${cart[d.id] ? `<input class="note-input" data-noteinput="${d.id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(cart[d.id].note)}">` : ""}</div>
         <span class="price">${money(d.priceCents)}</span>
-        ${cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
-                     : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
+        ${closed ? `<span class="unavail">Unavailable</span>`
+          : cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
+          : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
       </div>`).join("")}</section>` : ""}`;
+  app.querySelectorAll("[data-fulfil]").forEach((b) => b.onclick = () => { fulfilment = b.dataset.fulfil; renderMenu(); });
+  const wa = $("#whenAsap"), ws = $("#whenSched");
+  if (wa) wa.onclick = () => { whenMode = "asap"; renderMenu(); };
+  if (ws) ws.onclick = () => { whenMode = "scheduled"; renderMenu(); };
+  const sd = $("#schedDate"), st = $("#schedTime");
+  if (sd) sd.onchange = () => { schedDate = sd.value || todayStr(); renderMenu(); };
+  if (st) st.onchange = () => { schedTime = st.value; renderMenu(); };
+  const si = $("#menuSearch");
+  if (si) si.addEventListener("input", () => {
+    searchQ = si.value;
+    const pos = si.selectionStart;
+    renderMenu();
+    const again = $("#menuSearch");
+    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+  });
 }
 function renderCartBar() {
   const n = cartCount();
   cartBar.innerHTML = n ? `<div class="cart-bar"><span><b>${n} item${n > 1 ? "s" : ""}</b> — ${money(cartPricedTotal())}${cartHasAsk() ? " + ask-us item(s)" : ""}</span><button type="button" id="viewCartBtn">View cart &amp; order</button></div>` : "";
   const b = $("#viewCartBtn"); if (b) b.onclick = openCart;
+}
+
+// ---------- dish detail modal (Oolio-style) ----------
+function openDish(id) {
+  const d = byId[id]; if (!d) return;
+  const closed = !isOpenNow();
+  const hasChoices = d.choices && d.choices.length > 0;
+  const picked = {}; // groupId -> option label
+  const base = d.priceCents;
+  const choiceGroups = (d.choices || []).map((g) => `
+    <fieldset class="choice-group" data-group="${g.id}">
+      <legend>${esc(g.label)}${g.required ? " *" : ""}</legend>
+      ${g.options.map((o) => `<label class="choice-opt"><input type="radio" name="choice-${g.id}" value="${esc(o.label)}"> ${esc(o.label)}${o.delta ? ` <span class="delta">+${money(o.delta)}</span>` : ""}</label>`).join("")}
+    </fieldset>`).join("");
+  panelRoot.innerHTML = `<div class="panel"><div class="panel-inner dish-modal">
+    ${d.img ? `<img class="dish-photo" src="${d.img}" alt="${esc(d.name)}">` : ""}
+    <h2 class="serif">${esc(d.name)}</h2>
+    ${dishBadges(d)}
+    <p class="desc">${esc(d.desc)}</p>
+    <p class="allergy-note">Allergies? Please tell us in your note below — we take allergies seriously.</p>
+    ${choiceGroups}
+    <label for="dishNote">Note for this dish</label>
+    <input class="note-input" id="dishNote" placeholder="e.g. Less spicy, no onion…" maxlength="300">
+    <div class="modal-qty">
+      <span class="qty-row"><button type="button" id="dishDec" aria-label="Remove one">−</button><b id="dishQty">1</b><button type="button" id="dishInc" aria-label="Add one">+</button></span>
+      <span class="price" id="dishTotal">${base === null ? "Ask us" : money(base)}</span>
+    </div>
+    <p class="error" id="dishErr" hidden></p>
+    ${closed ? `<div class="warn">We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.</div>` : ""}
+    <button class="primary" type="button" id="dishAddBtn" ${closed ? "disabled" : ""}>Add to order${base === null ? "" : " · " + money(base)}</button>
+    <button class="ghost" type="button" id="dishCloseBtn">Close</button>
+  </div></div>`;
+  let qty = 1;
+  const refreshTotal = () => {
+    let delta = 0;
+    for (const g of (d.choices || [])) { const p = picked[g.id]; if (p) { const o = g.options.find((x) => x.label === p); if (o) delta += o.delta || 0; } }
+    const unit = base === null ? null : base + delta;
+    $("#dishTotal").textContent = unit === null ? "Ask us" : money(unit * qty);
+    const btn = $("#dishAddBtn");
+    btn.textContent = "Add to order" + (unit === null ? "" : " · " + money(unit * qty));
+    return unit;
+  };
+  panelRoot.querySelectorAll(".choice-group input[type=radio]").forEach((r) => r.addEventListener("change", () => {
+    picked[r.name.replace("choice-", "")] = r.value;
+    refreshTotal();
+  }));
+  $("#dishDec").onclick = () => { qty = Math.max(1, qty - 1); $("#dishQty").textContent = qty; refreshTotal(); };
+  $("#dishInc").onclick = () => { qty = Math.min(20, qty + 1); $("#dishQty").textContent = qty; refreshTotal(); };
+  $("#dishCloseBtn").onclick = () => { panelRoot.innerHTML = ""; };
+  $("#dishAddBtn").onclick = () => {
+    const err = $("#dishErr");
+    const choices = [];
+    for (const g of (d.choices || [])) {
+      if (g.required && !picked[g.id]) { err.textContent = `Please choose ${g.label}.`; err.hidden = false; return; }
+      if (picked[g.id]) choices.push({ groupId: g.id, option: picked[g.id] });
+    }
+    addToCart(d.id, qty, $("#dishNote").value.trim(), choices);
+    panelRoot.innerHTML = "";
+  };
 }
 
 // ---------- cart panel / place order ----------
@@ -127,48 +506,75 @@ function openCart() {
   const prev = {
     name: document.querySelector("#custName") ? document.querySelector("#custName").value : "",
     phone: document.querySelector("#custPhone") ? document.querySelector("#custPhone").value : "",
+    address: document.querySelector("#custAddress") ? document.querySelector("#custAddress").value : "",
     note: document.querySelector("#orderNote") ? document.querySelector("#orderNote").value : "",
-    type: document.querySelector("#typeDinein.active") ? "dine-in" : "takeaway"
+    type: document.querySelector("#typeDinein.active") ? "dine-in"
+      : (document.querySelector("#typeDelivery.active") ? "delivery"
+      : (fulfilment === "dine-in" ? "dine-in" : fulfilment === "delivery" ? "delivery" : "takeaway"))
   };
-  const lines = Object.entries(cart).map(([id, c]) => {
-    const d = byId[id];
-    return `<div class="cart-line"><div class="nm"><b>${esc(d.name)}</b> × ${c.qty} — ${d.priceCents === null ? "Ask us" : money(d.priceCents * c.qty)}
-      <input class="note-input" data-noteinput="${id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(c.note)}" style="margin-top:6px"></div>
-      <span class="qty-row"><button type="button" data-dec="${id}" aria-label="Remove one">−</button><input class="qty-input" type="number" min="0" max="20" inputmode="numeric" data-qtyinput="${id}" value="${c.qty}" aria-label="Quantity"><button type="button" data-inc="${id}" aria-label="Add one">+</button></span></div>`;
+  const lines = Object.entries(cart).map(([key, c]) => {
+    const d = byId[c.dishId];
+    const unit = lineUnitPrice(c);
+    return `<div class="cart-line"><div class="nm"><b>${esc(d.name)}</b>${c.choiceLabel ? ` <span class="choice-label">(${esc(c.choiceLabel)})</span>` : ""} × ${c.qty} — ${unit === null ? "Ask us" : money(unit * c.qty)}
+      <input class="note-input" data-noteinput="${key}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(c.note)}" style="margin-top:6px"></div>
+      <span class="qty-row"><button type="button" data-dec="${key}" aria-label="Remove one">−</button><input class="qty-input" type="number" min="0" max="20" inputmode="numeric" data-qtyinput="${key}" value="${c.qty}" aria-label="Quantity"><button type="button" data-inc="${key}" aria-label="Add one">+</button></span></div>`;
   }).join("");
+  const closed = !isOpenNow();
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
     <h2 class="serif">Your order</h2>${lines}
+    <p class="cat-note">${esc(schedSummary())}</p>
     <label for="custName">Name *</label><input id="custName" maxlength="80" placeholder="e.g. Minh">
     <label for="custPhone">Phone number *</label><input id="custPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx">
-    <label>Order type</label><div class="seg"><button type="button" id="typeTakeaway" class="active">Takeaway</button><button type="button" id="typeDinein">Dine-in</button></div>
+    <label>Order type</label><div class="seg"><button type="button" id="typeTakeaway">Pickup</button><button type="button" id="typeDinein">Dine-in</button><button type="button" id="typeDelivery">Delivery</button></div>
+    <div id="addressWrap" hidden><label for="custAddress">Delivery address *</label><input id="custAddress" maxlength="200" placeholder="Street, suburb, postcode" autocomplete="street-address"></div>
     <label for="orderNote">Notes for the kitchen</label><textarea id="orderNote" rows="2" maxlength="500" placeholder="Less spicy, no onion, extra herbs…"></textarea>
     <p><b>Total (priced items): ${money(cartPricedTotal())}</b></p>
     ${cartHasAsk() ? `<div class="warn">Items marked “Ask us” have no price in our menu yet — we will confirm the price when we confirm your order.</div>` : ""}
+    ${closed ? `<div class="warn">We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.</div>` : ""}
     <p class="error" id="cartErr" hidden></p>
-    <button class="primary" type="button" id="placeBtn">Place order</button>
+    <button class="primary" type="button" id="placeBtn" ${closed ? "disabled" : ""}>Place order</button>
     <button class="ghost" type="button" id="closeCartBtn">Close</button>
   </div></div>`;
   let orderType = prev.type;
-  $("#typeTakeaway").onclick = (e) => { orderType = "takeaway"; e.target.classList.add("active"); $("#typeDinein").classList.remove("active"); };
-  $("#typeDinein").onclick = (e) => { orderType = "dine-in"; e.target.classList.add("active"); $("#typeTakeaway").classList.remove("active"); };
-  if (orderType === "dine-in") { $("#typeDinein").classList.add("active"); $("#typeTakeaway").classList.remove("active"); }
+  const syncType = () => {
+    fulfilment = orderType === "takeaway" ? "pickup" : orderType;
+    $("#typeTakeaway").classList.toggle("active", orderType === "takeaway");
+    $("#typeDinein").classList.toggle("active", orderType === "dine-in");
+    $("#typeDelivery").classList.toggle("active", orderType === "delivery");
+    $("#addressWrap").hidden = orderType !== "delivery";
+    renderMenu();
+  };
+  $("#typeTakeaway").onclick = () => { orderType = "takeaway"; syncType(); };
+  $("#typeDinein").onclick = () => { orderType = "dine-in"; syncType(); };
+  $("#typeDelivery").onclick = () => { orderType = "delivery"; syncType(); };
+  syncType();
   if (prev.name) $("#custName").value = prev.name;
   if (prev.phone) $("#custPhone").value = prev.phone;
+  if (prev.address) $("#custAddress").value = prev.address;
   if (prev.note) $("#orderNote").value = prev.note;
   $("#closeCartBtn").onclick = () => { panelRoot.innerHTML = ""; };
   $("#placeBtn").onclick = async () => {
     const err = $("#cartErr");
     const name = $("#custName").value.trim(), phone = $("#custPhone").value.trim();
+    const address = $("#custAddress") ? $("#custAddress").value.trim() : "";
     if (!name || phone.length < 6) { err.textContent = "Please enter your name and a phone number (at least 6 digits)."; err.hidden = false; return; }
-    const items = Object.entries(cart).map(([dishId, c]) => ({ dishId, qty: c.qty, note: c.note || "" }));
+    if (orderType === "delivery" && !address) { err.textContent = "Please enter a delivery address."; err.hidden = false; return; }
+    const scheduledAt = orderType === "dine-in" || whenMode === "asap" ? null : new Date(schedDate + "T" + schedTime + ":00").toISOString();
+    const items = Object.values(cart).map((c) => ({ dishId: c.dishId, qty: c.qty, note: c.note || "", choices: c.choices || [] }));
     try {
-      const res = await api("/api/place-order", { method: "POST", body: JSON.stringify({ name, phone, orderType, orderNote: $("#orderNote").value, items }) });
+      const res = await api("/api/place-order", { method: "POST", body: JSON.stringify({ name, phone, orderType, orderNote: $("#orderNote").value, deliveryAddress: address, scheduledAt, items }) });
       lastOrder = res; cart = {}; renderMenu(); renderCartBar();
+      const payLine = res.orderType === "delivery"
+        ? "We will call you to confirm your order and delivery."
+        : "Please pay at the counter when you pick up.";
+      const whenLine = res.orderType === "dine-in" ? "Dine-in" : (res.orderType === "delivery" ? "Delivery" : "Pickup") + " · " + fmtSched(res.scheduledAt);
       panelRoot.innerHTML = `<div class="panel"><div class="panel-inner" style="text-align:center">
         <h2 class="serif">Order placed — thank you!</h2>
         <p>Your order code is</p><p class="success-code">${esc(res.code)}</p>
+        <p><b>${esc(whenLine)}</b></p>
+        ${res.orderType === "delivery" && res.deliveryAddress ? `<p>${esc(res.deliveryAddress)}</p>` : ""}
         <p>Total (priced items): <b>${money(res.totalCents)}</b></p>
-        <p>Please pay at the counter when you pick up.</p>
+        <p>${payLine}</p>
         ${res.hasAskItems ? `<div class="warn">Items marked “Ask us” have no price in our menu yet — we will confirm the price when we confirm your order.</div>` : ""}
         <button class="primary" type="button" id="orderMoreBtn">Order more</button>
         <button class="ghost" type="button" id="closeDoneBtn">Close</button>
@@ -191,6 +597,7 @@ function goShop() {
 }
 function renderShop() {
   panelRoot.innerHTML = ""; cartBar.innerHTML = "";
+  if (bookWidget) bookWidget.hidden = true;
   if (view === "shop-pin") {
     app.innerHTML = `<div class="shop-box"><h2 class="serif">🔒 Shop sign-in</h2><p>Enter the shop PIN to open the order board.</p>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
@@ -207,7 +614,7 @@ function renderShop() {
     };
     $("#pinBtn").onclick = tryLogin;
     $("#pinInput").onkeydown = (e) => { if (e.key === "Enter") tryLogin(); };
-    $("#pinBack").onclick = () => { location.hash = ""; view = "menu"; renderMenu(); renderCartBar(); };
+    $("#pinBack").onclick = () => { location.hash = ""; view = "menu"; renderBookingWidget(); renderMenu(); renderCartBar(); };
     setTimeout(() => $("#pinInput") && $("#pinInput").focus(), 50);
   } else if (view === "shop-pick") {
     app.innerHTML = `<div class="shop-box"><h2 class="serif">Choose your station</h2><p>This iPad will remember your choice.</p>
@@ -218,7 +625,7 @@ function renderShop() {
       <button class="ghost" type="button" id="pickBack">← Back to menu</button>
       <button class="ghost" type="button" id="pickOut">Sign out</button></div>`;
     app.querySelectorAll("[data-station]").forEach((b) => b.onclick = () => { station = b.dataset.station; sessionStorage.setItem("bb-shop-role", station); location.hash = "#shop/" + station; view = "board"; renderShop(); loadOrders(); });
-    $("#pickBack").onclick = () => { location.hash = ""; view = "menu"; renderMenu(); renderCartBar(); };
+    $("#pickBack").onclick = () => { location.hash = ""; view = "menu"; renderBookingWidget(); renderMenu(); renderCartBar(); };
     $("#pickOut").onclick = signOut;
   } else if (view === "board") {
     renderBoard();
@@ -229,12 +636,18 @@ async function loadOrders() {
   catch (e) { if (String(e.message).includes("sign-in")) signOut(); }
   if (view === "board") renderBoard();
 }
+async function loadBookings() {
+  try { const res = await api("/api/list-bookings"); bookings = res.bookings || []; }
+  catch (e) { if (String(e.message).includes("sign-in")) signOut(); }
+  if (view === "board") renderBoard();
+}
 function signOut() {
   token = null; sessionStorage.removeItem("bb-shop-token");
   location.hash = ""; view = "menu"; station = null; sessionStorage.removeItem("bb-shop-role");
-  renderMenu(); renderCartBar();
+  renderBookingWidget(); renderMenu(); renderCartBar();
 }
-function statusLabel(s) { return { new: "New", preparing: "Preparing", ready: "Ready", done: "Done", cancelled: "Cancelled" }[s] || s; }
+function statusLabel(s) { return { new: "New", preparing: "Preparing", ready: "Ready", done: "Done", cancelled: "Cancelled", confirmed: "Confirmed", seated: "Seated" }[s] || s; }
+function typeLabel(t) { return t === "dine-in" ? "Dine-in" : t === "delivery" ? "Delivery" : "Takeaway"; }
 function orderCard(o) {
   const isKitchen = station === "kitchen";
   const items = (o.items || []).map((it) => `
@@ -243,6 +656,8 @@ function orderCard(o) {
   let timer = "";
   if (o.status === "preparing" && o.started_at) timer = `<div>Preparing: <span class="timer" data-timer="${o.started_at}">0:00</span></div>`;
   if ((o.status === "ready" || o.status === "done") && o.ready_at) timer = `<div>Ready in <b>${fmtDur(new Date(o.ready_at) - new Date(o.created_at))}</b> · ordered ${fmtClock(o.created_at)} · ready ${fmtClock(o.ready_at)}</div>`;
+  const whenLine = o.scheduled_at ? `<div>⏰ ${typeLabel(o.order_type)} · ${fmtSched(o.scheduled_at)}</div>` : "";
+  const addrLine = o.order_type === "delivery" && o.delivery_address ? `<div>📍 ${esc(o.delivery_address)}</div>` : "";
   const actions = [];
   if (isKitchen) {
     if (o.status === "new") actions.push(`<button class="btn-go" type="button" data-move="${o.id}:preparing">Start preparing</button>`);
@@ -255,7 +670,8 @@ function orderCard(o) {
     if (o.status === "cancelled") actions.push(`<button class="btn-ghost" type="button" data-move="${o.id}:new">Reopen</button>`);
   }
   return `<div class="order-card ${isKitchen ? "kitchen" : "front"}">
-    <div class="meta"><b>${esc(o.code)}</b><span class="status ${o.status}">${statusLabel(o.status)}</span><span>${o.order_type === "dine-in" ? "Dine-in" : "Takeaway"}</span><span>${fmtClock(o.created_at)}</span></div>
+    <div class="meta"><b>${esc(o.code)}</b><span class="status ${o.status}">${statusLabel(o.status)}</span><span>${typeLabel(o.order_type)}</span><span>${fmtClock(o.created_at)}</span></div>
+    ${whenLine}${addrLine}
     ${!isKitchen ? `<p><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}</p>` : ""}
     ${items}
     ${o.order_note ? `<div class="order-note"><b>Note:</b> ${esc(o.order_note)}</div>` : ""}
@@ -264,17 +680,43 @@ function orderCard(o) {
     <div class="order-actions">${actions.join("")}</div>
   </div>`;
 }
+function bookingCard(b) {
+  const actions = [];
+  if (b.status === "new") actions.push(`<button class="btn-go" type="button" data-bmove="${b.id}:confirmed">Confirm</button>`);
+  if (b.status === "confirmed") actions.push(`<button class="btn-ready" type="button" data-bmove="${b.id}:seated">Mark seated</button>`);
+  if (b.status === "seated") actions.push(`<button class="btn-done" type="button" data-bmove="${b.id}:done">Mark done</button>`);
+  if (b.status !== "done" && b.status !== "cancelled") actions.push(`<button class="btn-danger" type="button" data-bmove="${b.id}:cancelled">Cancel</button>`);
+  if (b.status === "cancelled") actions.push(`<button class="btn-ghost" type="button" data-bmove="${b.id}:new">Reopen</button>`);
+  return `<div class="order-card front">
+    <div class="meta"><b>${esc(b.code)}</b><span class="status ${b.status}">${statusLabel(b.status)}</span><span>${fmtDateShort(b.booking_date)} · ${fmtTime12(b.booking_time)}</span><span>${b.guests} guest${b.guests > 1 ? "s" : ""}</span><span>${b.seating === "outdoor" ? "Outdoor" : "Standard"}</span></div>
+    <p><b>${esc(b.first_name)} ${esc(b.last_name)}</b> · ${esc(b.phone)} · ${esc(b.email)}${b.sms_updates ? " · 📱 SMS updates" : ""}</p>
+    ${b.occasion ? `<div>🎉 Occasion: ${esc(b.occasion)}</div>` : ""}
+    ${b.special_request ? `<div class="order-note"><b>Request:</b> ${esc(b.special_request)}</div>` : ""}
+    <div class="order-actions">${actions.join("")}</div>
+  </div>`;
+}
 function renderBoard() {
   const isKitchen = station === "kitchen";
+  const showBookings = !isKitchen && boardTab === "bookings";
   const active = orders.filter((o) => ["new", "preparing", "ready"].includes(o.status));
   const newCount = orders.filter((o) => o.status === "new").length;
   const readyCount = orders.filter((o) => o.status === "ready").length;
-  const filters = isKitchen
+  const upcomingBookings = bookings.filter((b) => ["new", "confirmed"].includes(b.status)).length;
+  const orderFilters = isKitchen
     ? [["all", "All active"], ["new", "New"], ["preparing", "Preparing"], ["ready", "Ready"]]
     : [["all", "All"], ["new", "New"], ["preparing", "Preparing"], ["ready", "Ready"], ["done", "Done"], ["cancelled", "Cancelled"]];
-  let list = isKitchen ? active : orders;
-  if (boardFilter !== "all") list = list.filter((o) => o.status === boardFilter);
-  if (!isKitchen) list = [...list].sort((a, b) => (a.status === "ready" ? -1 : b.status === "ready" ? 1 : 0) - 0 || new Date(b.created_at) - new Date(a.created_at));
+  const bookingFilters = [["all", "All"], ["new", "New"], ["confirmed", "Confirmed"], ["seated", "Seated"], ["done", "Done"], ["cancelled", "Cancelled"]];
+  let listHtml = "";
+  if (showBookings) {
+    let list = bookings;
+    if (boardFilter !== "all") list = list.filter((b) => b.status === boardFilter);
+    listHtml = list.length ? list.map(bookingCard).join("") : "<p>No bookings here yet.</p>";
+  } else {
+    let list = isKitchen ? active : orders;
+    if (boardFilter !== "all") list = list.filter((o) => o.status === boardFilter);
+    if (!isKitchen) list = [...list].sort((a, b) => (a.status === "ready" ? -1 : b.status === "ready" ? 1 : 0) - 0 || new Date(b.created_at) - new Date(a.created_at));
+    listHtml = list.length ? list.map(orderCard).join("") : "<p>No orders here yet.</p>";
+  }
   app.innerHTML = `
     <div class="board-head"><h2 class="serif" style="margin:0">${isKitchen ? "🍳 Kitchen" : "🛎️ Front"} <small style="font-family:inherit;font-size:.8rem;color:var(--muted)">${isKitchen ? "Kitchen iPad" : "Front iPad"}</small></h2>
       <span style="flex:1"></span>
@@ -283,14 +725,16 @@ function renderBoard() {
       <button type="button" id="changePinBtn">Change PIN</button>
       <button type="button" id="signOutBtn">Sign out</button>
       <button type="button" id="boardBack">Back to menu</button></div>
+    ${!isKitchen ? `<div class="board-tabs"><button type="button" data-tab="orders" class="${boardTab === "orders" ? "active" : ""}">Orders</button><button type="button" data-tab="bookings" class="${boardTab === "bookings" ? "active" : ""}">Bookings${upcomingBookings ? ` (${upcomingBookings})` : ""}</button></div>` : ""}
     ${isKitchen && newCount ? `<div class="banner">${newCount} new order${newCount > 1 ? "s" : ""} waiting to start preparing.</div>` : ""}
-    ${!isKitchen && readyCount ? `<div class="banner">🛎️ ${readyCount} order${readyCount > 1 ? "s are" : " is"} ready to collect / serve — shown first below.</div>` : ""}
-    <div class="filters">${filters.map(([id, label]) => `<button type="button" data-bfilter="${id}" class="${boardFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>
-    ${list.length ? list.map(orderCard).join("") : "<p>No orders here yet.</p>"}`;
+    ${!isKitchen && !showBookings && readyCount ? `<div class="banner">🛎️ ${readyCount} order${readyCount > 1 ? "s are" : " is"} ready to collect / serve — shown first below.</div>` : ""}
+    ${!isKitchen && showBookings && upcomingBookings ? `<div class="banner">📅 ${upcomingBookings} upcoming booking${upcomingBookings > 1 ? "s" : ""} to confirm.</div>` : ""}
+    <div class="filters">${(showBookings ? bookingFilters : orderFilters).map(([id, label]) => `<button type="button" data-bfilter="${id}" class="${boardFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>
+    ${listHtml}`;
   $("#switchStation").onclick = () => { station = isKitchen ? "front" : "kitchen"; sessionStorage.setItem("bb-shop-role", station); location.hash = "#shop/" + station; renderBoard(); };
-  $("#refreshBtn").onclick = loadOrders;
+  $("#refreshBtn").onclick = () => { loadOrders(); if (!isKitchen) loadBookings(); };
   $("#signOutBtn").onclick = signOut;
-  $("#boardBack").onclick = () => { location.hash = ""; view = "menu"; renderMenu(); renderCartBar(); };
+  $("#boardBack").onclick = () => { location.hash = ""; view = "menu"; renderBookingWidget(); renderMenu(); renderCartBar(); };
   $("#changePinBtn").onclick = async () => {
     const current = prompt("Current PIN:");
     if (current === null) return;
@@ -300,9 +744,15 @@ function renderBoard() {
     catch (e) { alert(e.message); }
   };
   app.querySelectorAll("[data-bfilter]").forEach((b) => b.onclick = () => { boardFilter = b.dataset.bfilter; renderBoard(); });
+  app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { boardTab = b.dataset.tab; boardFilter = "all"; if (boardTab === "bookings") loadBookings(); else renderBoard(); });
   app.querySelectorAll("[data-move]").forEach((b) => b.onclick = async () => {
     const [id, status] = b.dataset.move.split(":");
     try { await api("/api/update-order-status", { method: "POST", body: JSON.stringify({ orderId: Number(id), status }) }); await loadOrders(); }
+    catch (e) { alert(e.message); }
+  });
+  app.querySelectorAll("[data-bmove]").forEach((b) => b.onclick = async () => {
+    const [id, status] = b.dataset.bmove.split(":");
+    try { await api("/api/update-booking-status", { method: "POST", body: JSON.stringify({ bookingId: Number(id), status }) }); await loadBookings(); }
     catch (e) { alert(e.message); }
   });
 }
@@ -311,16 +761,27 @@ function renderBoard() {
 document.addEventListener("click", (e) => {
   // Tap the dimmed area around an open order sheet to close it.
   if (e.target.classList && e.target.classList.contains("panel")) { panelRoot.innerHTML = ""; return; }
+  // Clicks inside inputs/textareas/selects (note box, search, date pickers)
+  // must not trigger card/modal actions.
+  if (e.target.closest("input, textarea, select")) return;
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-filter],[data-note]");
-  if (!t) return;
-  if (t.dataset.add) setQty(t.dataset.add, (cart[t.dataset.add]?.qty || 0) + 1);
-  if (t.dataset.inc) setQty(t.dataset.inc, (cart[t.dataset.inc]?.qty || 0) + 1);
-  if (t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]?.qty || 0) - 1);
-  if (t.dataset.filter) { filter = t.dataset.filter; renderMenu(); }
-  if (t.dataset.note) {
-    const input = document.querySelector(`[data-noteinput="${t.dataset.note}"]`);
-    if (input) { input.hidden = false; input.focus(); }
+  if (t) {
+    if (t.dataset.add) {
+      const d = byId[t.dataset.add];
+      if (d && d.choices && d.choices.length) { openDish(d.id); return; }
+      addToCart(t.dataset.add, 1, "", []);
+    }
+    if (t.dataset.inc) setQty(t.dataset.inc, (cart[t.dataset.inc]?.qty || 0) + 1);
+    if (t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]?.qty || 0) - 1);
+    if (t.dataset.filter) { filter = t.dataset.filter; renderMenu(); }
+    if (t.dataset.note) {
+      const input = document.querySelector(`[data-noteinput="${CSS.escape(t.dataset.note)}"]`);
+      if (input) { input.hidden = false; input.focus(); }
+    }
+    return;
   }
+  const dishEl = e.target.closest("[data-open-dish]");
+  if (dishEl && view === "menu") openDish(dishEl.dataset.openDish);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && panelRoot.innerHTML) panelRoot.innerHTML = "";
@@ -340,12 +801,12 @@ document.addEventListener("change", (e) => {
 });
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#shop")) { view = "shop-pin"; goShop(); }
-  else if (view !== "menu") { view = "menu"; renderMenu(); renderCartBar(); }
+  else if (view !== "menu") { view = "menu"; renderBookingWidget(); renderMenu(); renderCartBar(); }
 });
 setInterval(() => { // live Preparing timers (1s) + board auto-refresh (15s)
   document.querySelectorAll("[data-timer]").forEach((el) => { el.textContent = fmtDur(Date.now() - new Date(el.dataset.timer)); });
 }, 1000);
-setInterval(() => { if (view === "board" && token) loadOrders(); }, 15000);
+setInterval(() => { if (view === "board" && token) { loadOrders(); if (station === "front") loadBookings(); } }, 15000);
 
 // Theme toggle
 const themeBtn = $("#themeBtn");
@@ -357,6 +818,12 @@ function applyTheme() {
 themeBtn.onclick = () => { localStorage.setItem("bb-theme", localStorage.getItem("bb-theme") === "dark" ? "light" : "dark"); applyTheme(); };
 applyTheme();
 
+// Hero CTAs
+const bookNowBtn = $("#bookNowBtn");
+if (bookNowBtn) bookNowBtn.onclick = () => { const w = $("#bookWidgetCard"); if (w) scrollToEl(w, { behavior: "smooth", block: "center" }); };
+const orderNowBtn = $("#orderNowBtn");
+if (orderNowBtn) orderNowBtn.onclick = openOrderChooser;
+
 // ---------- init ----------
 (async function init() {
   try {
@@ -366,5 +833,5 @@ applyTheme();
   } catch { demo = true; }
   $("#demoBanner").hidden = !demo;
   if (location.hash.startsWith("#shop") || location.search.includes("shop=")) goShop();
-  else { renderMenu(); renderCartBar(); }
+  else { renderBookingWidget(); renderMenu(); renderCartBar(); }
 })();

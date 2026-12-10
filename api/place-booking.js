@@ -1,0 +1,72 @@
+// POST /api/place-booking — customer books a table. No login, no card.
+// OpenTable-style flow, self-hosted: date + 30-min time grid + guests, then
+// name/phone/email. The table is held while the customer confirms (the hold
+// itself is not enforced server-side in v1 — the booking is saved as "new"
+// and staff confirm it on the Front board).
+// Body: { firstName, lastName, phone, email, date: "YYYY-MM-DD",
+//         time: "HH:MM", guests: 1-12, seating: "standard"|"outdoor",
+//         occasion, specialRequest, smsUpdates }
+const { configured, supabase, json, readBody, cleanStr } = require("./_lib");
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
+  const body = await readBody(req);
+  if (body === null) return json(res, 400, { error: "Invalid JSON" });
+
+  const firstName = cleanStr(body.firstName, 40);
+  const lastName = cleanStr(body.lastName, 40);
+  const phone = cleanStr(body.phone, 24);
+  const email = cleanStr(body.email, 120);
+  const date = cleanStr(body.date, 10);
+  const time = cleanStr(body.time, 5);
+  const guests = Math.max(1, Math.min(12, parseInt(body.guests, 10) || 0));
+  const seating = body.seating === "outdoor" ? "outdoor" : "standard";
+  const occasion = cleanStr(body.occasion, 40);
+  const specialRequest = cleanStr(body.specialRequest, 500);
+  const smsUpdates = body.smsUpdates === true;
+
+  if (!firstName) return json(res, 400, { error: "First name is required" });
+  if (phone.length < 6) return json(res, 400, { error: "Phone number is required" });
+  if (!EMAIL_RE.test(email)) return json(res, 400, { error: "A valid email is required" });
+  if (!DATE_RE.test(date) || isNaN(new Date(date + "T00:00:00").getTime())) {
+    return json(res, 400, { error: "A valid date is required" });
+  }
+  if (!TIME_RE.test(time)) return json(res, 400, { error: "A valid time is required" });
+  // Time must be on the 30-min grid inside opening hours (Van 2026-12-11):
+  // lunch 11:00-14:30, dinner 17:00-21:00 (last slot 30 min before close).
+  const [hh, mm] = time.split(":").map(Number);
+  const mins = hh * 60 + mm;
+  const inLunch = mins >= 11 * 60 && mins <= 14 * 60 + 30;
+  const inDinner = mins >= 17 * 60 && mins <= 21 * 60;
+  if (mm % 30 !== 0 || !(inLunch || inDinner)) {
+    return json(res, 400, { error: "Please pick a time between 11:00am–2:30pm or 5:00–9:00pm" });
+  }
+  if (!guests) return json(res, 400, { error: "Party size is required (1-12)" });
+  // No bookings in the past.
+  const today = new Date();
+  const todayStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  if (date < todayStr) return json(res, 400, { error: "Booking date cannot be in the past" });
+  if (date === todayStr && mins <= today.getHours() * 60 + today.getMinutes()) {
+    return json(res, 400, { error: "That time has already passed today" });
+  }
+
+  if (!configured()) return json(res, 503, { error: "Booking backend is not configured yet — run supabase/bookings-migration.sql and set the Supabase env vars" });
+  const sb = supabase();
+  const { data: booking, error } = await sb.from("bookings").insert({
+    first_name: firstName, last_name: lastName, phone, email,
+    booking_date: date, booking_time: time + ":00", guests, seating,
+    occasion, special_request: specialRequest, sms_updates: smsUpdates,
+    status: "new"
+  }).select("id").single();
+  if (error) return json(res, 500, { error: "Could not save booking — run supabase/bookings-migration.sql in Supabase first" });
+
+  const code = "BK-" + String(booking.id).padStart(3, "0");
+  const { error: codeErr } = await sb.from("bookings").update({ code }).eq("id", booking.id);
+  if (codeErr) return json(res, 500, { error: "Could not save booking" });
+
+  json(res, 200, { ok: true, code, date, time, guests, seating });
+};

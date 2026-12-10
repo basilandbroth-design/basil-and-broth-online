@@ -145,4 +145,69 @@ header.hero h1 .gold { color: var(--gold); }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 0 8px; }
 footer a { color: var(--sage); }
 
-/* redeploy 2026-12-11 03:01 AEDT: trigger Vercel deploy (full-photo dish images) */
+/* ---------- Booking + fulfilment (Viet Soul / OpenTable / Oolio mirror) ---------- */
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 0 20px; }
+.cta-gold { background: var(--gold); color: var(--accent-deep); border: none; border-radius: 999px; padding: 12px 26px; font-weight: 800; font-size: 1rem; min-height: 48px; }
+.cta-outline { background: transparent; color: var(--cream); border: 1.5px solid rgba(233,227,209,.6); border-radius: 999px; padding: 12px 26px; font-weight: 700; font-size: 1rem; min-height: 48px; }
+
+/* Booking widget — homepage card under the hero */
+.book-widget { max-width: 1120px; margin: -8px auto 0; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.12); position: relative; z-index: 5; }
+.book-widget h2 { margin: 0 0 4px; font-size: 1.5rem; }
+.book-sub { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+.book-fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.book-fields label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; flex: 1; min-width: 130px; }
+.book-fields input, .book-fields select { border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: inherit; background: var(--bg); color: var(--text); min-height: 44px; }
+.book-fields .cta-gold { flex: 0 0 auto; }
+.book-widget .error { margin: 10px 0 0; }
+
+/* Fulfilment bar + When picker (top of menu) */
+.fulfil-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0 10px; }
+.fulfil-label { font-weight: 700; }
+.fulfil-seg button { padding: 10px 18px; }
+.when-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.when-label { font-weight: 700; }
+.when-seg button { padding: 8px 16px; }
+.when-row input, .when-row select { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font: inherit; background: var(--surface); color: var(--text); min-height: 40px; }
+
+/* Search in the sticky category bar */
+.search-input { margin-left: auto; border: 1.5px solid var(--sage); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .875rem; background: var(--surface); color: var(--text); min-height: 40px; min-width: 160px; flex: 1 1 160px; max-width: 260px; }
+
+/* 3-column photo cards (Oolio-style) */
+.grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+.badge-tag { position: static; margin-left: 6px; background: var(--surface-alt); color: var(--accent); border: 1px solid var(--gold); box-shadow: none; }
+.choice-label { color: var(--muted); font-size: .85rem; margin: 0; font-style: italic; }
+
+/* Closed / out-of-hours state */
+.closed-banner { background: var(--gold); color: #3c1f0d; border-radius: 10px; padding: 12px 16px; font-weight: 700; margin: 18px 0 0; }
+.closed-banner .cat-note { color: #6b4a00; font-weight: 400; }
+.card.closed { opacity: .75; }
+.card.closed img { filter: grayscale(.5); }
+.unavail { color: var(--muted); font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.primary:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Booking time grid + seating */
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 12px; }
+.slot-grid .slot { border: 1.5px solid var(--sage); background: var(--bg); color: var(--text); border-radius: 8px; padding: 10px 4px; font-weight: 600; min-height: 44px; }
+.slot-grid .slot.active { background: var(--accent); color: var(--cream); border-color: var(--accent); }
+.slot-grid .slot:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.check-row { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-weight: 500 !important; }
+.check-row input { width: auto !important; }
+
+/* Dish detail modal */
+.dish-modal .dish-photo { width: 100%; border-radius: 12px; aspect-ratio: 1 / 1; object-fit: cover; margin-bottom: 12px; }
+.dish-modal h2 { margin: 0 0 6px; }
+.allergy-note { background: var(--surface-alt); border-radius: 8px; padding: 8px 10px; font-size: .88rem; color: var(--muted); margin: 10px 0; }
+.choice-group { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.choice-group legend { font-weight: 700; padding: 0 6px; }
+.choice-opt { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-weight: 500; cursor: pointer; }
+.choice-opt input { width: auto !important; accent-color: var(--accent); }
+.choice-opt .delta { color: var(--gold-dark); font-weight: 700; margin-left: auto; }
+.modal-qty { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 4px; }
+.modal-qty .price { font-size: 1.3rem; }
+
+/* Board tabs (Front: Orders / Bookings) */
+.board-tabs { display: flex; gap: 8px; margin: 12px 0; }
+.board-tabs button { border: 1.5px solid var(--sage); background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 18px; font-weight: 700; min-height: 40px; }
+.board-tabs button.active { background: var(--accent); color: var(--cream); border-color: var(--accent); }

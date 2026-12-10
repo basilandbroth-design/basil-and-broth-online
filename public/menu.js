@@ -3,6 +3,15 @@
 // This copy is for DISPLAY only. The server (api/_lib.js) holds its own copy
 // and recomputes every order total — a customer cannot change a price by
 // editing this file in their browser.
+// Optional fields:
+//   choices: [{ id, label, required, options: [{ label, delta }] }] — only on
+//     dishes whose description genuinely offers a choice (protein / sauce /
+//     noodle type). Deltas in cents; +$3 seafood / +$2 seafood come from the
+//     dish descriptions themselves. Do not add choices to other dishes.
+//   badges: ["GF", "VG", "SPICY", "MOST POPULAR", "NEW", "MUST TRY"] — the
+//     card renderer shows them when present. NONE are assigned yet: the menu
+//     data has no GF/VG/spicy flags, so do not guess them. "Best Seller"
+//     (best: true) is the existing equivalent of MOST POPULAR.
 window.BB_MENU = {
   categories: [
     { id: "all", label: "All", note: "Prices as listed" },
@@ -38,9 +47,15 @@ window.BB_MENU = {
     { id: "com-suon", cat: "com", name: "Grilled Pork Chop Rice", priceCents: 1980, best: false, img: "images/com-suon.jpg", desc: "Char-grilled pork chop over broken rice, with pickled vegetables and fish sauce." },
     { id: "com-ga-da-gion", cat: "com", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980, best: true, img: "images/com-ga-da-gion.jpg", desc: "Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce." },
     { id: "com-bo-luc-lac", cat: "com", name: "Shaking Beef Cubes with Tomato Rice", priceCents: 2080, best: false, img: "images/com-bo-luc-lac.jpg", desc: "Tender shaking beef cubes with tomato rice, crisp salad and fish sauce." },
-    { id: "com-bo-xa-ot", cat: "com", name: "Lemongrass Chilli Chicken or Beef Rice", priceCents: 2080, best: false, img: "images/com-bo-xa-ot.jpg", desc: "Fragrant lemongrass chilli chicken or beef with jasmine rice, salad and fish sauce." },
-    { id: "ga-xao-la-que", cat: "com", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280, best: false, img: "images/ga-xao-la-que.jpg", desc: "Wok stir-fried beef or chicken with seasonal vegetables, chilli, garlic and fresh basil." },
-    { id: "xao-sot-chef", cat: "com", name: "Stir-Fry with Chef's Sauce", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in your choice of Mongolian, oyster or satay sauce — seafood +$3." },
+    { id: "com-bo-xa-ot", cat: "com", name: "Lemongrass Chilli Chicken or Beef Rice", priceCents: 2080, best: false, img: "images/com-bo-xa-ot.jpg", desc: "Fragrant lemongrass chilli chicken or beef with jasmine rice, salad and fish sauce.",
+      choices: [{ id: "protein", label: "Chicken or beef", required: true, options: [{ label: "Chicken", delta: 0 }, { label: "Beef", delta: 0 }] }] },
+    { id: "ga-xao-la-que", cat: "com", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280, best: false, img: "images/ga-xao-la-que.jpg", desc: "Wok stir-fried beef or chicken with seasonal vegetables, chilli, garlic and fresh basil.",
+      choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
+    { id: "xao-sot-chef", cat: "com", name: "Stir-Fry with Chef's Sauce", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in your choice of Mongolian, oyster or satay sauce — seafood +$3.",
+      choices: [
+        { id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 300 }] },
+        { id: "sauce", label: "Sauce", required: true, options: [{ label: "Mongolian", delta: 0 }, { label: "Oyster", delta: 0 }, { label: "Satay", delta: 0 }] }
+      ] },
     { id: "muc-rang-muoi", cat: "com", name: "Salt & Pepper Calamari", priceCents: 2280, best: false, img: "images/muc-rang-muoi.jpg", desc: "Crunchy calamari tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
     { id: "tom-rang-muoi", cat: "com", name: "Salt & Pepper Prawn", priceCents: 2380, best: false, img: "images/tom-rang-muoi.jpg", desc: "Juicy prawns tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
     { id: "suon-rang-muoi", cat: "com", name: "Salt & Pepper Pork", priceCents: 2180, best: false, img: "images/suon-rang-muoi.jpg", desc: "Crunchy pork tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
@@ -49,10 +64,16 @@ window.BB_MENU = {
     { id: "noodle-soup-pork-chop", cat: "mi", name: "Grilled Pork Chop Noodle Soup", priceCents: 1980, best: false, img: "images/noodle-soup-pork-chop.jpg", desc: "Delicate chicken broth with smoky grilled pork chop, tender noodles, bean sprouts and lemon." },
     { id: "noodle-soup-wonton-charsiu", cat: "mi", name: "Char Siu Pork & Wontons Noodle Soup", priceCents: 2080, best: false, img: "images/noodle-soup-wonton-charsiu.jpg", desc: "Delicate chicken broth with char siu pork and wontons, tender noodles, bean sprouts and lemon." },
     { id: "noodle-soup-seafood", cat: "mi", name: "Combination Seafood Noodle Soup", priceCents: 2080, best: false, img: "images/noodle-soup-seafood.jpg", desc: "Delicate chicken broth with calamari, basa fillet, prawn and fish cake, tender noodles and lemon." },
-    { id: "mi-kho", cat: "mi", name: "Dry Noodles (Egg or Flat Rice)", priceCents: 2080, best: false, img: "images/mi-kho.jpg", desc: "Steamed egg or flat rice noodles with your choice of beef or chicken, bean sprouts, chive and our signature chef's sauce." },
+    { id: "mi-kho", cat: "mi", name: "Dry Noodles (Egg or Flat Rice)", priceCents: 2080, best: false, img: "images/mi-kho.jpg", desc: "Steamed egg or flat rice noodles with your choice of beef or chicken, bean sprouts, chive and our signature chef's sauce.",
+      choices: [
+        { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodles", delta: 0 }, { label: "Flat rice noodles", delta: 0 }] },
+        { id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }
+      ] },
     { id: "mi-kho-ga-rang-muoi", cat: "mi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080, best: false, img: "images/mi-kho-ga-rang-muoi.jpg", desc: "Steamed egg noodles with crunchy salt and pepper chicken, bean sprouts, chive and chef's sauce." },
-    { id: "mi-xao-hu-tieu", cat: "mi", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080, best: false, img: "images/mi-xao-hu-tieu.jpg", desc: "Wok stir-fried flat rice noodles with seasonal vegetables in oyster sauce — beef or chicken, seafood +$2." },
-    { id: "mi-xao-trung", cat: "mi", name: "Crispy or Soft Egg Noodles in Oyster Sauce", priceCents: 2080, best: false, img: "images/mi-xao-trung.jpg", desc: "Crispy or soft egg noodles wok-tossed with seasonal vegetables in oyster sauce — beef or chicken, seafood +$2." },
+    { id: "mi-xao-hu-tieu", cat: "mi", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080, best: false, img: "images/mi-xao-hu-tieu.jpg", desc: "Wok stir-fried flat rice noodles with seasonal vegetables in oyster sauce — beef or chicken, seafood +$2.",
+      choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
+    { id: "mi-xao-trung", cat: "mi", name: "Crispy or Soft Egg Noodles in Oyster Sauce", priceCents: 2080, best: false, img: "images/mi-xao-trung.jpg", desc: "Crispy or soft egg noodles wok-tossed with seasonal vegetables in oyster sauce — beef or chicken, seafood +$2.",
+      choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
     { id: "goi-cuon-dau-hu", cat: "chay", name: "Vietnamese Tofu Summer Rolls (2pcs)", priceCents: 980, best: false, img: "images/goi-cuon-dau-hu.jpg", desc: "Fresh rice paper rolls with tofu, vermicelli and herbs, served with peanut sauce." },
     { id: "dau-hu-satay", cat: "chay", name: "Wok Stir-Fried Tofu in Satay Sauce", priceCents: 2180, best: false, img: "images/dau-hu-satay.jpg", desc: "Wok stir-fried tofu with seasonal vegetables in rich satay sauce, light and wholesome." },
     { id: "dau-hu-rang-muoi", cat: "chay", name: "Salt & Pepper Tofu", priceCents: 2080, best: false, img: "images/dau-hu-rang-muoi.jpg", desc: "Crunchy tofu tossed with housemade salt and pepper, fresh and vibrant." },
