@@ -182,8 +182,11 @@ footer a { color: var(--sage); }
 /* Closed / out-of-hours state */
 .closed-banner { background: var(--gold); color: #3c1f0d; border-radius: 10px; padding: 12px 16px; font-weight: 700; margin: 18px 0 0; }
 .closed-banner .cat-note { color: #6b4a00; font-weight: 400; }
-.card.closed { opacity: .75; }
-.card.closed img { filter: grayscale(.5); }
+/* Closed state: the "Unavailable" label + disabled Add button already say
+   the kitchen is closed — the dish photo stays full colour so the menu
+   still looks appetising. (Removed 2026-12-11: .card.closed opacity .75
+   + img grayscale(.5) washed out EVERY dish photo whenever the shop was
+   closed, which is what Van saw.) */
 .unavail { color: var(--muted); font-weight: 700; font-size: .92rem; white-space: nowrap; }
 .primary:disabled { opacity: .5; cursor: not-allowed; }
 
