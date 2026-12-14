@@ -413,7 +413,7 @@ function openOrderChooser() {
     <p>How would you like your order?</p>
     <button class="primary" type="button" id="chPickup">🥡 Pickup</button>
     <button class="primary" type="button" id="chDinein" style="background:var(--accent)">🍽️ Dine-in</button>
-    <button class="primary" type="button" id="chDelivery" style="background:var(--gold);color:var(--accent-deep)">🛵 Delivery</button>
+    <button class="primary" type="button" id="chDelivery" style="background:var(--gold);color:var(--accent-deep)">🛵 Delivery via Uber Eats</button>
     <button class="ghost" type="button" id="chClose">Close</button>
   </div></div>`;
   const pick = (f) => { fulfilment = f; panelRoot.innerHTML = ""; renderMenu(); scrollToEl(document.querySelector(".filters"), { behavior: "smooth" }); };
@@ -478,7 +478,7 @@ function renderMenu() {
       <div class="seg fulfil-seg">
         <button type="button" data-fulfil="pickup" class="${fulfilment === "pickup" ? "active" : ""}">🥡 Pickup</button>
         <button type="button" data-fulfil="dine-in" class="${fulfilment === "dine-in" ? "active" : ""}">🍽️ Dine-in</button>
-        <button type="button" data-fulfil="delivery" class="${fulfilment === "delivery" ? "active" : ""}">🛵 Delivery</button>
+        <button type="button" data-fulfil="delivery" class="${fulfilment === "delivery" ? "active" : ""}">🛵 Delivery via Uber Eats</button>
       </div>
     </div>
     ${whenRow}
@@ -641,7 +641,7 @@ function openCart() {
       const res = await api("/api/place-order", { method: "POST", body: JSON.stringify({ name, phone, orderType, orderNote: $("#orderNote").value, deliveryAddress: address, scheduledAt, items }) });
       lastOrder = res; cart = {}; renderMenu(); renderCartBar();
       const payLine = res.orderType === "delivery"
-        ? "We will call you to confirm your order and delivery."
+        ? "Delivery is via Uber Eats — we will call you to confirm your order."
         : "Please pay at the counter when you pick up.";
       const whenLine = res.orderType === "dine-in" ? "Dine-in" : (res.orderType === "delivery" ? "Delivery" : "Pickup") + " · " + fmtSched(res.scheduledAt);
       panelRoot.innerHTML = `<div class="panel"><div class="panel-inner" style="text-align:center">
