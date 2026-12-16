@@ -51,7 +51,7 @@ const HOURS_LABEL = "11:00am – 3:00pm & 5:00pm – 9:30pm";
 const SEAT_CAPACITY = 50; // Van 2026-12-11: ~50 seats total, no outdoor seating
 const BOOKING_CAPACITY = 30; // Van 2026-12-11: online bookings capped at ~30 per slot — the rest is kept for walk-ins
 const LARGE_PARTY = 6; // parties over 6 need a staff call to confirm
-const SHOP_PHONE = "(02) 9420 5885";
+const SHOP_PHONE = "(02) 9727 3009";
 const BOOKING_SLOTS = (() => {
   const out = [];
   const push = (m) => out.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));

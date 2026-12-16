@@ -1,0 +1,12 @@
+# Basil and Broth
+
+> Basil and Broth is a Vietnamese restaurant at 94B Longueville Road, Lane Cove NSW 2066, Australia. It serves phở and Vietnamese favourites made with premium cuts, with table bookings and online ordering through its website.
+
+- Phone: (02) 9727 3009
+- Address: 94B Longueville Road, Lane Cove NSW 2066, Australia
+- Cuisine: Vietnamese
+
+## Pages
+
+- [Home — book a table or order online](https://basilandbroth.com.au/): Restaurant overview, table booking and online ordering.
+- [Menu](https://basilandbroth.com.au/menu.html): Full menu with dishes and prices.
