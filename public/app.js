@@ -84,6 +84,7 @@ function nextSlotToday() {
 // ---------- state ----------
 let cart = {}; // lineKey -> { dishId, qty, note, choices: [{groupId, option}], choiceLabel, choiceDelta }
 let filter = "all";
+let tagFilter = "recommended";
 let searchQ = "";
 let view = "menu"; // menu | shop-pin | shop-pick | board
 let station = sessionStorage.getItem("bb-shop-role") || null;
@@ -464,8 +465,9 @@ function renderMenu() {
   const cat = MENU.categories.find((c) => c.id === filter) || MENU.categories[0];
   const q = norm(searchQ.trim());
   const matchQ = (d) => !q || norm(d.name).includes(q) || norm(d.desc).includes(q);
-  const dishes = MENU.dishes.filter((d) => (filter === "all" || d.cat === filter) && matchQ(d));
-  const pl = MENU.priceList.filter((d) => (filter === "all" || d.cat === filter) && matchQ(d));
+  const matchTag = (d) => tagFilter === "recommended" ? true : tagFilter === "vegetarian" ? (d.cat === "chay" || (d.badges || []).includes("V")) : (d.badges || []).includes(tagFilter);
+  const dishes = MENU.dishes.filter((d) => (filter === "all" || d.cat === filter) && matchTag(d) && matchQ(d));
+  const pl = MENU.priceList.filter((d) => (filter === "all" || d.cat === filter) && matchTag(d) && matchQ(d));
   const heading = filter === "all" ? "Our menu" : cat.label;
   const whenRow = fulfilment === "dine-in" ? "" : `
     <div class="when-row"><span class="when-label">When?</span>
@@ -482,9 +484,11 @@ function renderMenu() {
       </div>
     </div>
     ${whenRow}
+    <div class="tag-filters" aria-label="Dietary filters">${[["recommended","Recommended"],["GF","Gluten free"],["vegetarian","Vegetarian"],["SPICY","Spicy"]].map(([id,label]) => `<button type="button" data-tag-filter="${id}" class="${tagFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}
       <input class="search-input" id="menuSearch" type="search" placeholder="Search dishes…" value="${esc(searchQ)}" aria-label="Search dishes">
     </div>
+    <div class="menu-legend" aria-label="Menu legend"><span><b class="legend-box">GF</b> Gluten free</span><span><b class="legend-box">V</b> Vegetarian</span><span><b class="legend-dot">I</b> Imported seafood</span><span><b class="legend-dot">M</b> Mixed-origin seafood</span><span><b class="legend-dot">A</b> Australian seafood</span></div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : `<p>No dishes match “${esc(searchQ)}”.</p>`}
     ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2><p class="cat-note">No photo yet — approved prices</p>
@@ -495,6 +499,7 @@ function renderMenu() {
           : cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
       </div>`).join("")}</section>` : ""}`;
+  app.querySelectorAll("[data-tag-filter]").forEach((b) => b.onclick = () => { tagFilter = b.dataset.tagFilter; renderMenu(); });
   app.querySelectorAll("[data-fulfil]").forEach((b) => b.onclick = () => { fulfilment = b.dataset.fulfil; renderMenu(); });
   const wa = $("#whenAsap"), ws = $("#whenSched");
   if (wa) wa.onclick = () => { whenMode = "asap"; renderMenu(); };
