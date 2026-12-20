@@ -532,7 +532,7 @@ function openDish(id) {
   const choiceGroups = (d.choices || []).map((g) => `
     <fieldset class="choice-group" data-group="${g.id}">
       <legend>${esc(g.label)}${g.required ? " *" : ""}</legend>
-      ${g.options.map((o) => `<label class="choice-opt"><input type="radio" name="choice-${g.id}" value="${esc(o.label)}"> ${esc(o.label)}${o.delta ? ` <span class="delta">+${money(o.delta)}</span>` : ""}</label>`).join("")}
+      ${g.options.map((o) => `<label class="choice-opt"><input type="radio" name="choice-${g.id}" value="${esc(o.label)}"> ${esc(o.label)}${o.delta ? ` <span class="delta">${o.delta > 0 ? "+" : "−"}${money(Math.abs(o.delta))}</span>` : ""}</label>`).join("")}
     </fieldset>`).join("");
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner dish-modal">
     ${d.img ? `<img class="dish-photo" src="${d.img}" alt="${esc(d.name)}">` : ""}
