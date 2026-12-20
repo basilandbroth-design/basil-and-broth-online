@@ -30,6 +30,7 @@ window.BB_MENU = {
     { id: "pho-nam", cat: "pho", name: "Beef Brisket Phở", priceCents: 1980, best: false, img: "images/pho-nam.jpg", desc: "Tender beef brisket in aromatic beef broth with rice noodles, herbs and onion." },
     { id: "pho-bo-vien", cat: "pho", name: "Beef Balls Phở", priceCents: 1980, best: false, img: "images/pho-bo-vien.jpg", desc: "Springy beef balls in fragrant beef broth with silky rice noodles and fresh herbs." },
     { id: "pho-tai-lan", cat: "pho", name: "Hanoi Stir-Fried Beef Phở", priceCents: 2080, best: false, img: "images/pho-tai-lan.jpg", desc: "Hanoi-style stir-fried beef over rice noodles in hot beef broth, with herbs and chilli." },
+    { id: "bun-bo-hue", cat: "pho", name: "Spicy Beef Soup (Bún Bò Huế)", priceCents: 2080, best: false, img: "images/bun-bo-hue.jpg", badges: ["SPICY"], desc: "Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs." },
     { id: "goi-cuon", cat: "khaivi", name: "Fresh Rice Paper Rolls", priceCents: 980, best: false, img: "images/combo-goi-cuon-bun-ga.jpg", badges: ["I"], desc: "Fresh rice paper rolls with vermicelli and herbs, served with peanut sauce — choose prawn, prawn and pork, or tofu.",
       choices: [{ id: "filling", label: "Filling", required: true, options: [{ label: "Prawn", delta: 0 }, { label: "Prawn and Pork", delta: 0 }, { label: "Tofu", delta: 0 }] }] },
     { id: "cha-gio", cat: "khaivi", name: "Crispy Net Spring Rolls", priceCents: 1180, best: false, img: "images/cha-gio-luoi.jpg", desc: "Crisp golden spring rolls, crunchy outside and savoury inside, with fish sauce dip." },
@@ -86,9 +87,7 @@ window.BB_MENU = {
   ],
   // Price-list only — no photo yet. Add a real photo to move a dish into a photo card.
   priceList: [
-    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting." },
-    { id: "bun-bo-hue", cat: "pho", name: "Spicy Beef Soup (Bún Bò Huế)", priceCents: 2080, badges: ["SPICY"], desc: "Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs." },
-    { id: "banh-mi-thit", cat: "com", name: "Pork Banh Mi", priceCents: 1200, desc: "Crusty baguette, savoury pork, pâté, pickled carrot and fresh coriander." },
+    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting." },    { id: "banh-mi-thit", cat: "com", name: "Pork Banh Mi", priceCents: 1200, desc: "Crusty baguette, savoury pork, pâté, pickled carrot and fresh coriander." },
     { id: "mi-kho-bo-luc-lac", cat: "mi", name: "Wok Pepper Cubed Beef Dry Noodle", priceCents: 2080, desc: "Steamed egg noodles with wok pepper cubed beef, bean sprouts, chive and chef's sauce." },
     { id: "mi-kho-ga-da-gion", cat: "mi", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980, desc: "Steamed egg noodles with crispy skin chicken, bean sprouts, chive and chef's sauce." },
     { id: "bun-cha-gio-thit", cat: "bun", name: "Meat Spring Rolls Vermicelli", priceCents: 1980, desc: "Crisp meat spring rolls over vermicelli, herbs and house fish sauce." },
