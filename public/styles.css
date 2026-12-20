@@ -218,3 +218,5 @@ footer a { color: var(--sage); }
 
 .tag-filters{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}.tag-filters::-webkit-scrollbar{display:none}.tag-filters button{flex:0 0 auto;border:1.5px solid var(--accent);background:#eef3ec;color:var(--accent-strong);border-radius:999px;padding:11px 22px;font-size:1rem;font-weight:600}.tag-filters button.active{background:var(--surface);border-color:var(--border);color:var(--text)}
 .menu-legend{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:12px 0 2px;color:var(--muted);font-size:.95rem}.menu-legend span{display:inline-flex;gap:8px;align-items:center}.legend-box{background:#eef3ec;color:var(--accent-strong);border-radius:7px;padding:5px 9px}.legend-dot{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-strong);color:#fff}
+.tag-filters{gap:6px;padding:8px 0 2px}.tag-filters button{padding:6px 12px;font-size:.82rem}
+.menu-legend{gap:6px 12px;padding:6px 0 0;font-size:.78rem}.menu-legend span{gap:5px}.legend-box{padding:2px 6px;border-radius:5px}.legend-dot{width:20px;height:20px;font-size:.72rem}
