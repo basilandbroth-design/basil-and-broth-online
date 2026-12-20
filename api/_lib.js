@@ -5,7 +5,7 @@ const crypto = require("crypto");
 
 const MENU = [
   { id: "pho-bo-tai", name: "Premium Wagyu Pho", priceCents: 1980 },
-  { id: "pho-bo-dac-biet", name: "Special Beef Phở", priceCents: 2080 },
+  { id: "pho-bo-dac-biet", name: "Special Beef Phở", priceCents: 2180 },
   { id: "pho-ga", name: "Chicken Phở", priceCents: 1980 },
   { id: "pho-nam", name: "Beef Brisket Phở", priceCents: 1980 },
   { id: "pho-bo-vien", name: "Beef Balls Phở", priceCents: 1980 },

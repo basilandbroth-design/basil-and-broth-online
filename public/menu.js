@@ -25,7 +25,7 @@ window.BB_MENU = {
   ],
   dishes: [
     { id: "pho-bo-tai", cat: "pho", name: "Premium Wagyu Pho", priceCents: 1980, best: true, img: "images/pho-bo-tai.jpg", desc: "Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion." },
-    { id: "pho-bo-dac-biet", cat: "pho", name: "Special Beef Phở", priceCents: 2080, best: false, img: "images/pho-cac-loai.jpg", desc: "Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles." },
+    { id: "pho-bo-dac-biet", cat: "pho", name: "Special Beef Phở", priceCents: 2180, best: false, img: "images/pho-cac-loai.jpg", desc: "Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles." },
     { id: "pho-ga", cat: "pho", name: "Chicken Phở", priceCents: 1980, best: false, img: "images/pho-ga.jpg", desc: "Clear, fragrant chicken broth, shredded chicken and rice noodles, with fresh herbs and a squeeze of lemon." },
     { id: "pho-nam", cat: "pho", name: "Beef Brisket Phở", priceCents: 1980, best: false, img: "images/pho-nam.jpg", desc: "Tender beef brisket in aromatic beef broth with rice noodles, herbs and onion." },
     { id: "pho-bo-vien", cat: "pho", name: "Beef Balls Phở", priceCents: 1980, best: false, img: "images/pho-bo-vien.jpg", desc: "Springy beef balls in fragrant beef broth with silky rice noodles and fresh herbs." },
