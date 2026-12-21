@@ -714,6 +714,9 @@ function renderShop() {
   } else if (view === "board") {
     renderBoard();
   }
+  // The shop board renders in #app below the hero; without scrolling, tapping
+  // Shop at the top looks like nothing happened (Van 2026-12-21).
+  requestAnimationFrame(() => scrollToEl(app, { behavior: "smooth", block: "start" }));
 }
 async function loadOrders() {
   try { const res = await api("/api/list-orders"); orders = res.orders || []; }
@@ -916,6 +919,9 @@ const bookNowBtn = $("#bookNowBtn");
 if (bookNowBtn) bookNowBtn.onclick = () => { const w = $("#bookWidgetCard"); if (w) scrollToEl(w, { behavior: "smooth", block: "center" }); };
 const orderNowBtn = $("#orderNowBtn");
 if (orderNowBtn) orderNowBtn.onclick = openOrderChooser;
+// Tapping Shop when the hash is already #shop fires no hashchange, so route
+// the click explicitly (also scrolls the PIN/board into view via renderShop).
+document.querySelectorAll('a[href="#shop"]').forEach((a) => a.addEventListener("click", () => setTimeout(goShop, 0)));
 
 // ---------- init ----------
 (async function init() {
