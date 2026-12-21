@@ -32,7 +32,7 @@ const MENU = [
   { id: "mongolian-beef", name: "Mongolian Beef", priceCents: 2280 },
   { id: "satay-chicken", name: "Satay Chicken", priceCents: 2280 },
   { id: "oyster-stir-fry", name: "Oyster Sauce Stir-Fry", priceCents: 2280,
-    choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
+    choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
   { id: "muc-rang-muoi", name: "Salt & Pepper Calamari", priceCents: 2280 },
   { id: "tom-rang-muoi", name: "Salt & Pepper Prawn", priceCents: 2380 },
   { id: "suon-rang-muoi", name: "Salt & Pepper Pork", priceCents: 2180 },
