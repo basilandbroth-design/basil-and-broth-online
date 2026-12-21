@@ -41,9 +41,9 @@ const MENU = [
   { id: "noodle-soup-pork-chop", name: "Grilled Pork Chop Noodle Soup", priceCents: 1980, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "noodle-soup-wonton-charsiu", name: "Char Siu Pork & Wontons Noodle Soup", priceCents: 2080, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "noodle-soup-seafood", name: "Combination Seafood Noodle Soup", priceCents: 2080, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
-  { id: "mi-kho", name: "Dry Noodles (Egg or Flat Rice)", priceCents: 2080,
+  { id: "mi-kho", name: "Dry Noodles (Egg Noodle or Flat Rice Noodle)", priceCents: 2080,
     choices: [
-      { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodles", delta: 0 }, { label: "Flat rice noodles", delta: 0 }] },
+      { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodle", delta: 0 }, { label: "Flat rice noodle", delta: 0 }] },
       { id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }
     ] },
   { id: "mi-kho-ga-rang-muoi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080 },
