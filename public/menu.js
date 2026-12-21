@@ -24,7 +24,7 @@ window.BB_MENU = {
     { id: "drinks", label: "Drinks", note: "Prices as listed" }
   ],
   dishes: [
-    { id: "pho-bo-tai", cat: "pho", name: "Premium Wagyu Pho", priceCents: 1980, best: true, img: "images/pho-bo-tai.jpg", desc: "Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion." },
+    { id: "pho-bo-tai", cat: "pho", name: "Premium Wagyu Pho", priceCents: 1980, best: true, img: "images/pho-wagyu-poster.jpg", desc: "Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion." },
     { id: "pho-bo-dac-biet", cat: "pho", name: "Special Beef Phở", priceCents: 2180, best: false, img: "images/pho-cac-loai.jpg", desc: "Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles." },
     { id: "pho-ga", cat: "pho", name: "Chicken Phở", priceCents: 1980, best: false, img: "images/pho-ga.jpg", desc: "Clear, fragrant chicken broth, shredded chicken and rice noodles, with fresh herbs and a squeeze of lemon." },
     { id: "pho-nam", cat: "pho", name: "Beef Brisket Phở", priceCents: 1980, best: false, img: "images/pho-nam.jpg", desc: "Tender beef brisket in aromatic beef broth with rice noodles, herbs and onion." },
@@ -40,7 +40,7 @@ window.BB_MENU = {
     { id: "bun-thit-nuong-cha-gio", cat: "bun", name: "Vermicelli with Grilled Pork & Spring Rolls", priceCents: 2080, best: true, img: "images/bun-thit-nuong-cha-gio.jpg", desc: "Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce." },
     { id: "bun-suon-nuong", cat: "bun", name: "Vermicelli with Grilled Pork Chop", priceCents: 1980, best: false, img: "images/bun-suon-nuong.jpg", desc: "Smoky grilled pork chop over cool vermicelli, fresh herbs and crunchy pickles." },
     { id: "bun-crispy-chicken", cat: "bun", name: "Crispy Skin Chicken Vermicelli", priceCents: 1980, best: false, img: "images/bun-crispy-chicken.jpg", desc: "Crackling crispy skin chicken over vermicelli, herbs and house fish sauce." },
-    { id: "com-chien", cat: "com", name: "Fried Rice", priceCents: 2080, best: true, img: "images/com-chien-dac-biet.jpg", badges: ["I"], desc: "Wok-fried rice with egg and vegetables — choose combination (prawn, char siu pork and Vietnamese sausage), beef, chicken, seafood (+$2) or vegetarian ($19.50).",
+    { id: "com-chien", cat: "com", name: "Fried Rice", priceCents: 2080, best: true, img: "images/com-chien-dac-biet.jpg", badges: ["I"], desc: "Wok-fried rice with egg and vegetables — choose combination (+$2; prawn, char siu pork and Vietnamese sausage), beef, chicken, seafood (+$2) or vegetarian ($19.50).",
       choices: [{ id: "style", label: "Fried rice style", required: true, options: [{ label: "Combination", delta: 200 }, { label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }, { label: "Vegetarian", delta: -130 }] }] },
     { id: "bo-luc-lac", cat: "com", name: "Wok Pepper Cubed Beef", priceCents: 2280, best: true, img: "images/bo-luc-lac.jpg", desc: "Tender wok pepper cubed beef, seared with capsicum and onion, rich and peppery." },
     { id: "com-suon", cat: "com", name: "Grilled Pork Chop Rice", priceCents: 1980, best: false, img: "images/com-suon.jpg", desc: "Char-grilled pork chop over broken rice, with pickled vegetables and fish sauce." },
@@ -51,8 +51,8 @@ window.BB_MENU = {
     { id: "ga-xao-la-que", cat: "com", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280, best: false, img: "images/ga-xao-la-que.jpg", badges: ["SPICY"], desc: "Wok stir-fried beef or chicken with seasonal vegetables, chilli, garlic and fresh basil.",
       choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
     { id: "mongolian-beef", cat: "com", name: "Mongolian Beef", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", badges: ["SPICY"], desc: "Wok stir-fried beef with seasonal vegetables in rich Mongolian sauce." },
-    { id: "satay-chicken", cat: "com", name: "Satay Chicken", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", desc: "Wok stir-fried chicken with seasonal vegetables in rich satay sauce." },
-    { id: "oyster-stir-fry", cat: "com", name: "Oyster Sauce Stir-Fry", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", badges: ["I"], desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in oyster sauce — seafood +$3.",
+    { id: "satay-chicken", cat: "com", name: "Satay Chicken", priceCents: 2280, best: false, img: "images/satay-chicken.jpg", desc: "Wok stir-fried chicken with seasonal vegetables in rich satay sauce." },
+    { id: "oyster-stir-fry", cat: "com", name: "Oyster Sauce Stir-Fry", priceCents: 2280, best: false, img: "images/oyster-sauce-stir-fry.jpg", badges: ["I"], desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in oyster sauce — seafood +$3.",
       choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 300 }] }] },
     { id: "muc-rang-muoi", cat: "com", name: "Salt & Pepper Calamari", priceCents: 2280, best: false, img: "images/muc-rang-muoi.jpg", badges: ["I"], desc: "Crunchy calamari tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
     { id: "tom-rang-muoi", cat: "com", name: "Salt & Pepper Prawn", priceCents: 2380, best: false, img: "images/tom-rang-muoi.jpg", badges: ["I"], desc: "Juicy prawns tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
