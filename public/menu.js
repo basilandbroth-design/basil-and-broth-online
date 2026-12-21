@@ -6,7 +6,7 @@
 // Optional fields:
 //   choices: [{ id, label, required, options: [{ label, delta }] }] — only on
 //     dishes whose description genuinely offers a choice (protein / sauce /
-//     noodle type). Deltas in cents; +$3 seafood / +$2 seafood come from the
+//     noodle type). Deltas in cents; +$2 seafood come from the
 //     dish descriptions themselves. Do not add choices to other dishes.
 //   badges: ["GF", "VG", "SPICY", "MOST POPULAR", "NEW", "MUST TRY"] — the
 //     card renderer shows them when present. NONE are assigned yet: the menu
@@ -52,8 +52,8 @@ window.BB_MENU = {
       choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
     { id: "mongolian-beef", cat: "com", name: "Mongolian Beef", priceCents: 2280, best: false, img: "images/xao-sot-chef.jpg", badges: ["SPICY"], desc: "Wok stir-fried beef with seasonal vegetables in rich Mongolian sauce." },
     { id: "satay-chicken", cat: "com", name: "Satay Chicken", priceCents: 2280, best: false, img: "images/satay-chicken.jpg", desc: "Wok stir-fried chicken with seasonal vegetables in rich satay sauce." },
-    { id: "oyster-stir-fry", cat: "com", name: "Oyster Sauce Stir-Fry", priceCents: 2280, best: false, img: "images/oyster-sauce-stir-fry.jpg", badges: ["I"], desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in oyster sauce — seafood +$3.",
-      choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 300 }] }] },
+    { id: "oyster-stir-fry", cat: "com", name: "Oyster Sauce Stir-Fry", priceCents: 2280, best: false, img: "images/oyster-sauce-stir-fry.jpg", badges: ["I"], desc: "Wok stir-fried beef, chicken or seafood with seasonal vegetables in oyster sauce — seafood +$2.",
+      choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
     { id: "muc-rang-muoi", cat: "com", name: "Salt & Pepper Calamari", priceCents: 2280, best: false, img: "images/muc-rang-muoi.jpg", badges: ["I"], desc: "Crunchy calamari tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
     { id: "tom-rang-muoi", cat: "com", name: "Salt & Pepper Prawn", priceCents: 2380, best: false, img: "images/tom-rang-muoi.jpg", badges: ["I"], desc: "Juicy prawns tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
     { id: "suon-rang-muoi", cat: "com", name: "Salt & Pepper Pork", priceCents: 2180, best: false, img: "images/suon-rang-muoi.jpg", desc: "Crunchy pork tossed with housemade salt and pepper, fresh leaves and crispy noodle garnish." },
