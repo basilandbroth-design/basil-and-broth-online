@@ -20,8 +20,8 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Invalid JSON" });
-  // Van 2026-12-21: temporarily closed for renovation, aiming to reopen 30 Dec 2026.
-  if (new Date() < new Date("2026-12-30T00:00:00+11:00")) return json(res, 503, { error: "Temporarily closed for renovation — we're aiming to reopen on 30 December. Thank you for your patience!" });
+  // Van 2026-12-25: Soft Opening Soon, locked until Van says open.
+  if (true) return json(res, 503, { error: "Temporarily closed for renovation — Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience!" });
 
 
   const firstName = cleanStr(body.firstName, 40);

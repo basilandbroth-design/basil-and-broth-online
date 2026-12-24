@@ -64,11 +64,11 @@ const BOOKING_SLOTS = (() => {
 })();
 const OCCASIONS = ["None", "Birthday", "Anniversary", "Business meal", "Date night", "Celebration", "Other"];
 
-const RENOVATION_REOPEN = new Date(2026, 11, 30); // Van 2026-12-21: temporarily closed for renovation, aiming to reopen 30 Dec
-const RENOVATION_MSG = "Temporarily closed for renovation — we're giving Basil and Broth a fresh new look and aiming to reopen on 30 December. Thank you for your patience; we can't wait to welcome you back!";
+const RENOVATION_CLOSED = true; // Van 2026-12-25: Soft Opening Soon, orders/bookings locked until Van says open
+const RENOVATION_MSG = "Temporarily closed for renovation — we're giving Basil and Broth a fresh new look. Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience; we can't wait to welcome you back!";
 function isOpenNow(now) {
   const d = now || new Date();
-  if (d < RENOVATION_REOPEN) return false;
+  if (RENOVATION_CLOSED) return false;
   const mins = d.getHours() * 60 + d.getMinutes();
   return SESSIONS.some((s) => {
     const [oh, om] = s.open.split(":").map(Number);
@@ -478,7 +478,7 @@ function renderMenu() {
       ${whenMode === "scheduled" ? `<input type="date" id="schedDate" min="${todayStr()}" value="${esc(schedDate)}"><select id="schedTime">${BOOKING_SLOTS.map((s) => `<option value="${s}"${schedTime === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select>` : ""}
     </div>`;
   app.innerHTML = `
-    ${closed ? `<div class="closed-banner">${new Date() < RENOVATION_REOPEN ? RENOVATION_MSG : `We're currently closed — check back later. You can still browse the menu. <span class="cat-note">Open ${HOURS_LABEL} daily.</span>`}</div>` : ""}
+    ${closed ? `<div class="closed-banner">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. You can still browse the menu. <span class="cat-note">Open ${HOURS_LABEL} daily.</span>`}</div>` : ""}
     <div class="fulfil-bar"><span class="fulfil-label">Order from…</span>
       <div class="seg fulfil-seg">
         <button type="button" data-fulfil="pickup" class="${fulfilment === "pickup" ? "active" : ""}">🥡 Pickup</button>
@@ -551,7 +551,7 @@ function openDish(id) {
       <span class="price" id="dishTotal">${base === null ? "Ask us" : money(base)}</span>
     </div>
     <p class="error" id="dishErr" hidden></p>
-    ${closed ? `<div class="warn">${new Date() < RENOVATION_REOPEN ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
+    ${closed ? `<div class="warn">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
     <button class="primary" type="button" id="dishAddBtn" ${closed ? "disabled" : ""}>Add to order${base === null ? "" : " · " + money(base)}</button>
     <button class="ghost" type="button" id="dishCloseBtn">Close</button>
   </div></div>`;
@@ -614,7 +614,7 @@ function openCart() {
     <label for="orderNote">Notes for the kitchen</label><textarea id="orderNote" rows="2" maxlength="500" placeholder="Less spicy, no onion, extra herbs…"></textarea>
     <p><b>Total (priced items): ${money(cartPricedTotal())}</b></p>
     ${cartHasAsk() ? `<div class="warn">Items marked “Ask us” have no price in our menu yet — we will confirm the price when we confirm your order.</div>` : ""}
-    ${closed ? `<div class="warn">${new Date() < RENOVATION_REOPEN ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
+    ${closed ? `<div class="warn">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
     <p class="error" id="cartErr" hidden></p>
     <button class="primary" type="button" id="placeBtn" ${closed ? "disabled" : ""}>Place order</button>
     <button class="ghost" type="button" id="closeCartBtn">Close</button>
