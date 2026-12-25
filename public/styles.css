@@ -243,8 +243,8 @@ header.hero .eyebrow{text-align:center;color:var(--terra)}
 .theme-btn{color:#33402c;border-color:rgba(89,99,76,.5)}
 .shop-link{color:var(--terra);border-color:rgba(140,91,75,.55)}
 .hero-figure{display:none}
-.plate-arc{position:relative;height:clamp(190px,34vw,320px);margin:6px auto 0;max-width:980px;overflow:hidden}
-.plate{position:absolute;left:50%;top:8px;border-radius:50%;object-fit:cover;border:6px solid #fffdf6;box-shadow:0 14px 34px rgba(60,31,13,.25);transition:transform .8s ease,opacity .8s ease;width:clamp(120px,22vw,230px);height:clamp(120px,22vw,230px)}
+.plate-arc{position:relative;height:clamp(190px,34vw,320px);margin:6px auto 0;max-width:980px;overflow:hidden;touch-action:pan-y}
+.plate{position:absolute;left:50%;top:8px;border-radius:50%;object-fit:cover;border:6px solid #fffdf6;box-shadow:0 14px 34px rgba(60,31,13,.25);transition:transform .8s ease,opacity .8s ease;width:clamp(120px,22vw,230px);height:clamp(120px,22vw,230px);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none}
 .arc-title{text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.5rem,4vw,2.4rem);margin:2px 0 0;color:#33402c;min-height:1.2em}
 .arc-price{text-align:center;color:var(--terra);font-weight:800;margin:4px 0 18px}
 .arc-nav{display:flex;justify-content:center;gap:10px;padding-bottom:26px}
