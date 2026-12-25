@@ -66,7 +66,12 @@
       <button class="cta-gold" type="button" id="bookNowBtn">Book a table</button>
       <button class="cta-outline" type="button" id="orderNowBtn">Order now</button>
     </div>
-    <figure class="hero-figure">
+    
+    <div class="plate-arc" id="plateArc" aria-label="Signature dishes"></div>
+    <p class="arc-title" id="arcTitle"></p>
+    <p class="arc-price" id="arcPrice"></p>
+    <div class="arc-nav"><button type="button" id="arcPrev">← Prev dish</button><button type="button" id="arcNext">Next dish →</button></div>
+<figure class="hero-figure">
       <img class="hero-img" src="images/combo-goi-cuon-bun-ga.jpg" alt="Fresh rice paper rolls and grilled chicken vermicelli at Basil and Broth">
       <figcaption>Real dishes from our kitchen — rice paper rolls, net spring rolls and grilled chicken vermicelli.</figcaption>
     </figure>
@@ -76,14 +81,74 @@
   Demo mode — Supabase is not connected yet, so orders are saved in this browser only.
   Connect Supabase (see README) to take real orders.
 </div>
+
+<section class="favourites" aria-label="Favourites">
+ <div class="fav-inner">
+  <h2>Favourites to come back for</h2>
+  <div class="fav-grid" id="favGrid"></div>
+  <div class="fav-panel" id="favPanel"></div>
+ </div>
+</section>
 <div id="bookWidget"></div>
 <main class="wrap" id="app"><!-- rendered by app.js --></main>
+
+<section class="visit" aria-label="Visit us">
+ <h2>Visit Us</h2>
+ <p>94B Longueville Road, Lane Cove NSW 2066</p>
+ <p><a href="tel:+61297273009">(02) 9727 3009</a></p>
+ <p>Lunch 11:00–15:00 · Dinner 17:00–21:30</p>
+</section>
 <footer>
   Basil and Broth — Vietnamese Cuisine · <a href="menu.html">Menu</a><br>
   <a href="#shop">Staff only · Shop sign-in</a>
 </footer>
 <div id="cartBar"></div>
 <div id="panelRoot"></div>
+
+<script>
+(function(){
+ var dishes=[
+  {n:"Premium Wagyu Pho",p:"$19.80",img:"images/pho-wagyu-poster.jpg",d:"Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion."},
+  {n:"Special Beef Phở",p:"$21.80",img:"images/pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
+  {n:"Spicy Beef Soup (Bún Bò Huế)",p:"$20.80",img:"images/bun-bo-hue.jpg",d:"Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs."},
+  {n:"Vermicelli with Grilled Pork & Spring Rolls",p:"$20.80",img:"images/bun-thit-nuong-cha-gio.jpg",d:"Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce."},
+  {n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
+  {n:"Wagyu Wok Pepper Cubed Beef",p:"$25.00",img:"images/bo-luc-lac.jpg",d:"Tender wok pepper cubed wagyu beef, seared with capsicum and onion, rich and peppery."},
+  {n:"Combination Fried Rice",p:"$20.80",img:"images/com-chien-dac-biet.jpg",d:"Wok-tossed fried rice with egg, vegetables and your choice of protein."}
+ ];
+ var arc=document.getElementById('plateArc'),title=document.getElementById('arcTitle'),price=document.getElementById('arcPrice');
+ var imgs=dishes.map(function(d){var i=document.createElement('img');i.className='plate';i.src=d.img;i.alt=d.n;arc.appendChild(i);return i;});
+ var cur=0,timer;
+ function render(){
+  imgs.forEach(function(im,i){
+   var off=((i-cur+dishes.length+3)%dishes.length)-3;
+   var x=off*62, y=Math.abs(off)*Math.abs(off)*7, sc=1-Math.abs(off)*0.16;
+   im.style.transform='translateX(calc(-50% + '+x+'%)) translateY('+y+'px) scale('+sc+')';
+   im.style.opacity=Math.abs(off)>2?0:1; im.style.zIndex=10-Math.abs(off);
+  });
+  title.textContent=dishes[cur].n; price.textContent=dishes[cur].p;
+ }
+ function go(d){cur=(cur+d+dishes.length)%dishes.length;render();restart();}
+ function restart(){clearInterval(timer);timer=setInterval(function(){cur=(cur+1)%dishes.length;render();},3500);}
+ document.getElementById('arcNext').onclick=function(){go(1)};
+ document.getElementById('arcPrev').onclick=function(){go(-1)};
+ render();restart();
+ var favs=[dishes[0],dishes[3],dishes[4],dishes[5]];
+ var cols=['#46503c','#8c5b4b','#59634c','#6b4a2f'];
+ var grid=document.getElementById('favGrid'),panel=document.getElementById('favPanel');
+ function showFav(i){
+  Array.prototype.forEach.call(grid.children,function(c,j){c.classList.toggle('active',i===j)});
+  var d=favs[i];
+  panel.innerHTML='<img src="'+d.img+'" alt="'+d.n+'"><div class="fp-body"><h3>'+d.n+'</h3><p>'+d.d+'</p><p class="price">'+d.p+'</p></div>';
+ }
+ favs.forEach(function(d,i){
+  var b=document.createElement('button');b.type='button';b.className='fav-card';b.style.background=cols[i];
+  b.innerHTML='<span class="num">0'+(i+1)+'</span><span class="nm">'+d.n+'</span>';
+  b.onclick=function(){showFav(i)};grid.appendChild(b);
+ });
+ showFav(0);
+})();
+</script>
 <script src="menu.js"></script>
 <script src="app.js"></script>
 </body>
