@@ -108,40 +108,126 @@
 <script>
 (function(){
  var dishes=[
-  {n:"Premium Wagyu Pho",p:"$19.80",img:"images/pho-wagyu-poster.jpg",d:"Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion."},
-  {n:"Special Beef Phở",p:"$21.80",img:"images/pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
-  {n:"Spicy Beef Soup (Bún Bò Huế)",p:"$20.80",img:"images/bun-bo-hue.jpg",d:"Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs."},
-  {n:"Vermicelli with Grilled Pork & Spring Rolls",p:"$20.80",img:"images/bun-thit-nuong-cha-gio.jpg",d:"Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce."},
-  {n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
-  {n:"Wagyu Wok Pepper Cubed Beef",p:"$25.00",img:"images/bo-luc-lac.jpg",d:"Tender wok pepper cubed wagyu beef, seared with capsicum and onion, rich and peppery."},
-  {n:"Combination Fried Rice",p:"$20.80",img:"images/com-chien-dac-biet.jpg",d:"Wok-tossed fried rice with egg, vegetables and your choice of protein."}
+  {id:"pho-bo-tai",n:"Premium Wagyu Pho",p:"$19.80",img:"images/pho-wagyu-poster.jpg",d:"Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion."},
+  {id:"pho-bo-dac-biet",n:"Special Beef Phở",p:"$21.80",img:"images/pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
+  {id:"bun-bo-hue",n:"Spicy Beef Soup (Bún Bò Huế)",p:"$20.80",img:"images/bun-bo-hue.jpg",d:"Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs."},
+  {id:"bun-thit-nuong-cha-gio",n:"Vermicelli with Grilled Pork & Spring Rolls",p:"$20.80",img:"images/bun-thit-nuong-cha-gio.jpg",d:"Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce."},
+  {id:"com-ga-da-gion",n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
+  {id:"bo-luc-lac",n:"Wagyu Wok Pepper Cubed Beef",p:"$25.00",img:"images/bo-luc-lac.jpg",d:"Tender wok pepper cubed wagyu beef, seared with capsicum and onion, rich and peppery."},
+  {id:"com-chien",n:"Combination Fried Rice",p:"$20.80",img:"images/com-chien-dac-biet.jpg",d:"Wok-tossed fried rice with egg, vegetables and your choice of protein."}
  ];
+ var N=dishes.length;
  var arc=document.getElementById('plateArc'),title=document.getElementById('arcTitle'),price=document.getElementById('arcPrice');
- var imgs=dishes.map(function(d,idx){var i=document.createElement('img');i.className='plate';i.src=d.img;i.alt=d.n;i.title=d.n;i.setAttribute('role','button');i.setAttribute('aria-label','Show '+d.n);i.addEventListener('click',function(){if(swiped)return;if(idx===cur){var m=document.getElementById('app');if(m)m.scrollIntoView({behavior:'smooth'});return;}cur=idx;render();pauseRotate();});arc.appendChild(i);return i;});
- var cur=0,timer;
+ var imgs=dishes.map(function(d,idx){
+  var i=document.createElement('img');i.className='plate';i.src=d.img;i.alt=d.n;i.title=d.n;
+  i.draggable=false;i.dataset.idx=idx;i.setAttribute('role','button');i.tabIndex=0;
+  i.setAttribute('aria-label',d.n+' — tap to see it in the menu');
+  i.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tapDish(idx);}});
+  arc.appendChild(i);return i;
+ });
+ /* Continuous carousel: pos is a float in dish units, so dragging moves the
+    plates with the finger and every animation is eased frame by frame. */
+ var pos=0,shownIdx=-1,animId=null,dragging=false,timer=null;
+ function wrapIdx(i){return ((i%N)+N)%N;}
  function render(){
   imgs.forEach(function(im,i){
-   var off=((i-cur+dishes.length+3)%dishes.length)-3;
-   var x=off*62, y=Math.abs(off)*Math.abs(off)*7, sc=1-Math.abs(off)*0.16;
+   var off=i-pos; off=((off%N)+N)%N; if(off>N/2)off-=N;
+   var a=Math.abs(off);
+   var x=off*62, y=a*a*7, sc=Math.max(.45,1-a*.16);
    im.style.transform='translateX(calc(-50% + '+x+'%)) translateY('+y+'px) scale('+sc+')';
-   im.style.opacity=Math.abs(off)>2?0:1; im.style.zIndex=10-Math.abs(off);
-   im.style.pointerEvents=Math.abs(off)>2?'none':'auto';
+   im.style.opacity=a<=2.2?1:Math.max(0,1-(a-2.2)/.8);
+   im.style.zIndex=Math.round(20-a*2);
+   im.style.pointerEvents=a>2.4?'none':'auto';
   });
-  title.textContent=dishes[cur].n; price.textContent=dishes[cur].p;
+  var idx=wrapIdx(Math.round(pos));
+  if(idx!==shownIdx){shownIdx=idx;title.textContent=dishes[idx].n;price.textContent=dishes[idx].p;}
  }
- function go(d){cur=(cur+d+dishes.length)%dishes.length;render();pauseRotate();}
- function restart(){clearInterval(timer);clearTimeout(timer);timer=setInterval(function(){cur=(cur+1)%dishes.length;render();},3500);}
+ function animateTo(target,dur,done){
+  cancelAnimationFrame(animId);
+  var from=pos,start=null;
+  function frame(t){
+   if(start===null)start=t;
+   var k=Math.min(1,(t-start)/dur),e=1-Math.pow(1-k,3);
+   pos=from+(target-from)*e;render();
+   if(k<1){animId=requestAnimationFrame(frame);}
+   else{pos=wrapIdx(Math.round(target));render();if(done)done();}
+  }
+  animId=requestAnimationFrame(frame);
+ }
+ function nearestTarget(idx){
+  var base=Math.round(pos),delta=wrapIdx(idx-base);
+  if(delta>N/2)delta-=N;
+  return base+delta;
+ }
+ function restart(){clearInterval(timer);clearTimeout(timer);timer=setInterval(function(){if(!dragging)animateTo(Math.round(pos)+1,900);},3500);}
  function pauseRotate(){clearInterval(timer);clearTimeout(timer);timer=setTimeout(restart,8000);}
- document.getElementById('arcNext').onclick=function(){go(1)};
- document.getElementById('arcPrev').onclick=function(){go(-1)};
- var swiped=false,startX=null;
- arc.addEventListener('pointerdown',function(e){startX=e.clientX;});
- arc.addEventListener('pointerup',function(e){
-  if(startX===null)return;
-  var dx=e.clientX-startX;startX=null;
-  if(Math.abs(dx)>40){swiped=true;go(dx<0?1:-1);setTimeout(function(){swiped=false;},350);}
+ function go(d){animateTo(Math.round(pos)+d,550);pauseRotate();}
+ document.getElementById('arcNext').onclick=function(){go(1);};
+ document.getElementById('arcPrev').onclick=function(){go(-1);};
+ /* Tap a plate -> scroll to that exact dish card in the menu to order it. */
+ function scrollToDish(id){
+  var card=document.querySelector('[data-open-dish="'+id+'"]');
+  if(!card){
+   /* A category/tag/search filter is hiding it: reset to All + Recommended
+      and clear the search, then look again. */
+   var all=document.querySelector('[data-filter="all"]');if(all)all.click();
+   var rec=document.querySelector('[data-tag-filter="recommended"]');if(rec)rec.click();
+   var si=document.getElementById('menuSearch');
+   if(si&&si.value){si.value='';si.dispatchEvent(new Event('input',{bubbles:true}));if(document.activeElement)document.activeElement.blur();}
+   card=document.querySelector('[data-open-dish="'+id+'"]');
+  }
+  if(!card){var m=document.getElementById('app');if(m)m.scrollIntoView({behavior:'smooth'});return;}
+  var y=card.getBoundingClientRect().top+window.pageYOffset-96;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  card.classList.remove('dish-highlight');void card.offsetWidth;
+  card.classList.add('dish-highlight');
+  setTimeout(function(){card.classList.remove('dish-highlight');},2800);
+ }
+ function tapDish(idx){
+  pauseRotate();
+  var target=nearestTarget(idx);
+  if(target===Math.round(pos)&&Math.abs(pos-target)<.01){scrollToDish(dishes[idx].id);return;}
+  animateTo(target,380,function(){scrollToDish(dishes[idx].id);});
+ }
+ /* Drag to rotate: horizontal movement past 8px is a drag (plates follow the
+    finger, release keeps a little inertia then snaps); a light tap with no
+    drag selects the dish instead. Vertical swipes still scroll the page
+    (touch-action: pan-y), which cancels the pointer. */
+ var drag=null;
+ arc.addEventListener('pointerdown',function(e){
+  cancelAnimationFrame(animId);pauseRotate();
+  var plate=e.target.closest?e.target.closest('.plate'):null;
+  drag={x0:e.clientX,y0:e.clientY,pos0:pos,moved:false,
+        idx:plate?parseInt(plate.dataset.idx,10):null,
+        samples:[{x:e.clientX,t:performance.now()}]};
+  try{arc.setPointerCapture(e.pointerId);}catch(err){}
  });
- arc.addEventListener('pointercancel',function(){startX=null;});
+ arc.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.moved&&Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)){drag.moved=true;dragging=true;arc.classList.add('dragging');}
+  if(drag.moved){
+   var spacing=(imgs[0].offsetWidth||160)*.62;
+   pos=drag.pos0-dx/spacing;render();
+   drag.samples.push({x:e.clientX,t:performance.now()});
+   while(drag.samples.length>2&&performance.now()-drag.samples[0].t>120)drag.samples.shift();
+  }
+ });
+ function endDrag(e,cancelled){
+  if(!drag)return;
+  var d=drag;drag=null;dragging=false;arc.classList.remove('dragging');
+  if(!cancelled&&!d.moved&&d.idx!==null&&Math.abs(e.clientX-d.x0)<=8&&Math.abs(e.clientY-d.y0)<=8){tapDish(d.idx);return;}
+  if(d.moved){
+   var spacing=(imgs[0].offsetWidth||160)*.62,vel=0,s=d.samples;
+   if(s.length>1&&performance.now()-s[s.length-1].t<90){var dt=(s[s.length-1].t-s[0].t)/1000;if(dt>0)vel=-((s[s.length-1].x-s[0].x)/spacing)/dt;}
+   var target=Math.round(pos+vel*.22);
+   animateTo(target,Math.min(850,320+Math.abs(target-pos)*220));
+  }else{
+   animateTo(Math.round(pos),300);
+  }
+ }
+ arc.addEventListener('pointerup',function(e){endDrag(e,false);});
+ arc.addEventListener('pointercancel',function(e){endDrag(e,true);});
  render();restart();
  var favs=[dishes[0],dishes[3],dishes[4],dishes[5]];
  var cols=['#46503c','#8c5b4b','#59634c','#6b4a2f'];
