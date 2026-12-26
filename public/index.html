@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261226-5plates">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
 </head>
 <body>
@@ -132,12 +132,21 @@
     plates with the finger and every animation is eased frame by frame. */
  var pos=0,shownIdx=-1,animId=null,dragging=false,timer=null;
  function wrapIdx(i){return ((i%N)+N)%N;}
+ /* Step between plates in px, capped by the arc width so the outer plates
+    (offset +/-2) always stay fully on screen: 5 plates visible on mobile
+    360-430px and desktop alike, instead of the outer pair being pushed
+    off the edge (only 3 visible). */
+ function spacingPx(){
+  var pw=imgs[0].offsetWidth||160, half=(arc.clientWidth||pw*3)/2;
+  return Math.min(pw*.62,Math.max(pw*.42,(half-pw*.36)/2));
+ }
  function render(){
+  var sp=spacingPx();
   imgs.forEach(function(im,i){
    var off=i-pos; off=((off%N)+N)%N; if(off>N/2)off-=N;
    var a=Math.abs(off);
-   var x=off*62, y=a*a*7, sc=Math.max(.45,1-a*.16);
-   im.style.transform='translateX(calc(-50% + '+x+'%)) translateY('+y+'px) scale('+sc+')';
+   var x=off*sp, y=a*a*7, sc=Math.max(.45,1-a*.16);
+   im.style.transform='translateX(calc(-50% + '+x+'px)) translateY('+y+'px) scale('+sc+')';
    im.style.opacity=a<=2.2?1:Math.max(0,1-(a-2.2)/.8);
    im.style.zIndex=Math.round(20-a*2);
    im.style.pointerEvents=a>2.4?'none':'auto';
@@ -210,7 +219,7 @@
   var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
   if(!drag.moved&&Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)){drag.moved=true;dragging=true;arc.classList.add('dragging');}
   if(drag.moved){
-   var spacing=(imgs[0].offsetWidth||160)*.62;
+   var spacing=spacingPx();
    pos=drag.pos0-dx/spacing;render();
    drag.samples.push({x:e.clientX,t:performance.now()});
    while(drag.samples.length>2&&performance.now()-drag.samples[0].t>120)drag.samples.shift();
@@ -221,7 +230,7 @@
   var d=drag;drag=null;dragging=false;arc.classList.remove('dragging');
   if(!cancelled&&!d.moved&&d.idx!==null&&Math.abs(e.clientX-d.x0)<=8&&Math.abs(e.clientY-d.y0)<=8){tapDish(d.idx);return;}
   if(d.moved){
-   var spacing=(imgs[0].offsetWidth||160)*.62,vel=0,s=d.samples;
+   var spacing=spacingPx(),vel=0,s=d.samples;
    if(s.length>1&&performance.now()-s[s.length-1].t<90){var dt=(s[s.length-1].t-s[0].t)/1000;if(dt>0)vel=-((s[s.length-1].x-s[0].x)/spacing)/dt;}
    var target=Math.round(pos+vel*.22);
    animateTo(target,Math.min(850,320+Math.abs(target-pos)*220));
@@ -232,6 +241,7 @@
  arc.addEventListener('pointerup',function(e){endDrag(e,false);});
  arc.addEventListener('pointercancel',function(e){endDrag(e,true);});
  render();restart();
+ window.addEventListener('resize',render);
  var favs=[dishes[0],dishes[3],dishes[4],dishes[5]];
  var cols=['#46503c','#8c5b4b','#59634c','#6b4a2f'];
  var grid=document.getElementById('favGrid'),panel=document.getElementById('favPanel');
@@ -249,6 +259,6 @@
 })();
 </script>
 <script src="menu.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261226-5plates"></script>
 </body>
 </html>
