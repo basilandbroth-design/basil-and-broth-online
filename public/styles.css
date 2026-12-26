@@ -243,9 +243,9 @@ header.hero .eyebrow{text-align:center;color:var(--terra)}
 .theme-btn{color:#33402c;border-color:rgba(89,99,76,.5)}
 .shop-link{color:var(--terra);border-color:rgba(140,91,75,.55)}
 .hero-figure{display:none}
-.plate-arc{position:relative;height:clamp(300px,44vw,500px);margin:6px auto 0;max-width:1180px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.plate-arc{position:relative;height:clamp(260px,34vw,400px);margin:6px auto 0;max-width:1050px;overflow:hidden;touch-action:pan-y;cursor:grab}
 .plate-arc.dragging{cursor:grabbing}
-.plate{position:absolute;left:50%;top:8px;border-radius:50%;object-fit:cover;border:8px solid #fffdf6;box-shadow:0 18px 40px rgba(60,31,13,.28);width:clamp(240px,36vw,420px);height:clamp(240px,36vw,420px);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
+.plate{position:absolute;left:50%;top:8px;border-radius:50%;object-fit:cover;border:8px solid #fffdf6;box-shadow:0 18px 40px rgba(60,31,13,.28);width:clamp(200px,28vw,330px);height:clamp(200px,28vw,330px);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
 .card{scroll-margin-top:96px}
 .card.dish-highlight{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px rgba(217,164,65,.35),0 14px 34px rgba(0,0,0,.35);animation:dishPulse 1.4s ease 2}
 @keyframes dishPulse{0%,100%{box-shadow:0 0 0 6px rgba(217,164,65,.35),0 14px 34px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 12px rgba(217,164,65,.15),0 14px 34px rgba(0,0,0,.35)}}
@@ -271,8 +271,8 @@ header.hero .eyebrow{text-align:center;color:var(--terra)}
  .fav-grid{grid-template-columns:1fr 1fr}
  .fav-card{min-height:120px}
  .fav-panel{grid-template-columns:1fr}
- .plate-arc{height:calc(min(236px,62vw) + 40px)}
- .plate{width:min(236px,62vw);height:min(236px,62vw);border-width:7px}
+ .plate-arc{height:calc(min(170px,46vw) + 36px)}
+ .plate{width:min(170px,46vw);height:min(170px,46vw);border-width:6px}
 }
 /* Menu section on deep sage */
 main.wrap{background:#46503c;max-width:none;padding-left:max(20px,calc((100vw - 1120px)/2));padding-right:max(20px,calc((100vw - 1120px)/2))}
