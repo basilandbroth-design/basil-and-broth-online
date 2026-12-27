@@ -87,7 +87,7 @@ function nextSlotToday() {
 // ---------- state ----------
 let cart = {}; // lineKey -> { dishId, qty, note, choices: [{groupId, option}], choiceLabel, choiceDelta }
 let filter = "all";
-let tagFilter = "recommended";
+let selectedTags = new Set();
 let searchQ = "";
 let view = "menu"; // menu | shop-pin | shop-pick | board
 let station = sessionStorage.getItem("bb-shop-role") || null;
@@ -420,13 +420,12 @@ function openOrderChooser() {
     <p>How would you like your order?</p>
     <button class="primary" type="button" id="chPickup">🥡 Pickup</button>
     <button class="primary" type="button" id="chDinein" style="background:var(--accent)">🍽️ Dine-in</button>
-    <button class="primary" type="button" id="chDelivery" style="background:var(--gold);color:var(--accent-deep)">🛵 Delivery via Uber Eats</button>
+    <button class="primary" type="button" id="chDelivery" disabled aria-disabled="true" style="background:var(--gold);color:var(--accent-deep);opacity:.65;cursor:not-allowed">🛵 Delivery via Uber Eats — coming soon</button>
     <button class="ghost" type="button" id="chClose">Close</button>
   </div></div>`;
   const pick = (f) => { fulfilment = f; orderControlsOpen = true; panelRoot.innerHTML = ""; renderMenu(); scrollToEl(document.querySelector(".fulfil-bar"), { behavior: "smooth", block: "center" }); };
   $("#chPickup").onclick = () => pick("pickup");
   $("#chDinein").onclick = () => pick("dine-in");
-  $("#chDelivery").onclick = () => pick("delivery");
   $("#chClose").onclick = () => { panelRoot.innerHTML = ""; };
 }
 
@@ -446,7 +445,7 @@ function dishCard(d) {
   const variantGroups = (d.choices || []).filter((g) => g.required);
   const variantRows = variantGroups.map((g) => {
     const prices = g.options.map((o) => d.priceCents === null ? null : d.priceCents + (o.delta || 0));
-    if (variantGroups.length > 1 && new Set(prices).size === 1) {
+    if (new Set(prices).size === 1) {
       return `<div class="variant-row"><span>${esc(g.options.map((o) => o.label).join(" / "))}</span><i></i><b>${prices[0] === null ? "Ask us" : money(prices[0])}</b></div>`;
     }
     return g.options.map((o, i) => `<div class="variant-row"><span>${esc(o.label)}</span><i></i><b>${prices[i] === null ? "Ask us" : money(prices[i])}</b></div>`).join("");
@@ -458,8 +457,8 @@ function dishCard(d) {
       <h3>${esc(d.name)}</h3>
       <p class="desc">${esc(d.desc)}</p>
       ${variantRows ? `<div class="variant-list" aria-label="Options and prices">${variantRows}</div>` : ""}
-      <div class="price-row">${variantRows ? "<span></span>" : price}
-        ${closed ? `<span class="unavail">Unavailable</span>`
+      <div class="price-row">${variantGroups.length ? "<span></span>" : price}
+        ${closed ? `<span class="unavail">${RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
           : c ? `<span class="qty-row"><button type="button" data-dec="${key}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${key}" aria-label="Add one">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}">${hasChoices ? "Choose options" : "Add · " + (d.priceCents === null ? "Ask us" : money(d.priceCents))}</button>`}
       </div>
@@ -501,14 +500,21 @@ function renderMenu() {
   const cat = MENU.categories.find((c) => c.id === filter) || MENU.categories[0];
   const q = norm(searchQ.trim());
   const matchQ = (d) => !q || norm(d.name).includes(q) || norm(d.desc).includes(q);
-  const matchTag = (d) => tagFilter === "recommended" ? true : tagFilter === "vegetarian" ? (d.cat === "chay" || (d.badges || []).includes("V")) : (d.badges || []).includes(tagFilter);
+  const matchTag = (d) => {
+    const badges = d.badges || [];
+    if (selectedTags.has("GF") && !badges.includes("GF")) return false;
+    if (selectedTags.has("V") && !(d.cat === "chay" || badges.includes("V"))) return false;
+    if (selectedTags.has("SPICY") && !badges.includes("SPICY")) return false;
+    const origins = ["I", "M", "A"].filter((tag) => selectedTags.has(tag));
+    return !origins.length || origins.some((tag) => badges.includes(tag));
+  };
   const dishes = MENU.dishes.filter((d) => (filter === "all" || d.cat === filter) && matchTag(d) && matchQ(d));
   const pl = MENU.priceList.filter((d) => (filter === "all" || d.cat === filter) && matchTag(d) && matchQ(d));
   const heading = filter === "all" ? "Our menu" : cat.label;
   const whenRow = fulfilment === "dine-in" ? "" : `
     <div class="when-row"><span class="when-label">When?</span>
       <div class="seg when-seg"><button type="button" id="whenAsap" class="${whenMode === "asap" ? "active" : ""}">ASAP</button><button type="button" id="whenSched" class="${whenMode === "scheduled" ? "active" : ""}">Schedule</button></div>
-      ${whenMode === "scheduled" ? `<input type="date" id="schedDate" min="${todayStr()}" value="${esc(schedDate)}"><select id="schedTime">${BOOKING_SLOTS.map((s) => `<option value="${s}"${schedTime === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select>` : ""}
+      ${whenMode === "scheduled" ? `<div class="schedule-fields"><input type="date" id="schedDate" min="${todayStr()}" value="${esc(schedDate)}" aria-label="Scheduled date"><select id="schedTime" aria-label="Scheduled time">${BOOKING_SLOTS.map((s) => `<option value="${s}"${schedTime === s ? " selected" : ""}>${fmtTime12(s)}</option>`).join("")}</select></div>` : ""}
     </div>`;
   app.innerHTML = `
     ${closed ? `<div class="closed-banner">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. You can still browse the menu. <span class="cat-note">Open ${HOURS_LABEL} daily.</span>`}</div>` : ""}
@@ -516,27 +522,31 @@ function renderMenu() {
       <div class="seg fulfil-seg">
         <button type="button" data-fulfil="pickup" class="${fulfilment === "pickup" ? "active" : ""}">🥡 Pickup</button>
         <button type="button" data-fulfil="dine-in" class="${fulfilment === "dine-in" ? "active" : ""}">🍽️ Dine-in</button>
-        <button type="button" data-fulfil="delivery" class="${fulfilment === "delivery" ? "active" : ""}">🛵 Delivery via Uber Eats</button>
+        <button type="button" disabled aria-disabled="true" title="Delivery via Uber Eats coming soon">🛵 Delivery via Uber Eats — coming soon</button>
       </div>
     </div>
     ${whenRow}
-    <div class="tag-filters" aria-label="Dietary filters">${[["recommended","Recommended"],["GF","Gluten free"],["vegetarian","Vegetarian"],["SPICY","Spicy"]].map(([id,label]) => `<button type="button" data-tag-filter="${id}" class="${tagFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>` : `<div class="order-options"><div><b>Ready to order?</b><span>Choose pickup, dine-in or delivery.</span></div><button type="button" id="openOrderOptionsBtn">Order options</button></div>`}
+` : `<div class="order-options"><div><b>Ready to order?</b><span>Choose pickup, dine-in or delivery.</span></div><button type="button" id="openOrderOptionsBtn">Order options</button></div>`}
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}
       <input class="search-input" id="menuSearch" type="search" placeholder="Search dishes…" value="${esc(searchQ)}" aria-label="Search dishes">
     </div>
-    <div class="menu-legend" aria-label="Menu legend"><span><b class="legend-box">GF</b> Gluten free</span><span><b class="legend-box">V</b> Vegetarian</span><span><b class="legend-dot">I</b> Imported seafood</span><span><b class="legend-dot">M</b> Mixed-origin seafood</span><span><b class="legend-dot">A</b> Australian seafood</span></div>
+    <div class="menu-legend" aria-label="Filter dishes by label">${[["GF","Gluten free","legend-box"],["V","Vegetarian","legend-box"],["I","Imported seafood","legend-dot"],["M","Mixed-origin seafood","legend-dot"],["A","Australian seafood","legend-dot"],["SPICY","Spicy","legend-spicy"]].map(([id,label,cls]) => `<button type="button" data-legend-filter="${id}" class="${selectedTags.has(id) ? "active" : ""}" aria-pressed="${selectedTags.has(id)}"><b class="${cls}">${id === "SPICY" ? "🌶" : id}</b><span>${label}</span>${selectedTags.has(id) ? `<span class="legend-check" aria-hidden="true">✓</span>` : ""}</button>`).join("")}</div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
-    ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : `<p>No dishes match “${esc(searchQ)}”.</p>`}
-    ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2>
+    ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : pl.length ? "" : `<p class="menu-empty">${selectedTags.size ? "No dishes match the selected labels." : `No dishes match “${esc(searchQ)}”.`}</p>`}
+    ${pl.length ? `<section class="pricelist"><h2>More dishes & drinks</h2>
       ${pl.map((d) => `<div class="pl-row"><div class="pl-info" data-open-dish="${d.id}"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
         ${cart[d.id] ? `<input class="note-input" data-noteinput="${d.id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(cart[d.id].note)}">` : ""}</div>
         <span class="price">${money(d.priceCents)}</span>
-        ${closed ? `<span class="unavail">Unavailable</span>`
+        ${closed ? `<span class="unavail">${RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
           : cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
       </div>`).join("")}</section>` : ""}`;
   const openOrderOptionsBtn = $("#openOrderOptionsBtn"); if (openOrderOptionsBtn) openOrderOptionsBtn.onclick = openOrderChooser;
-  app.querySelectorAll("[data-tag-filter]").forEach((b) => b.onclick = () => { tagFilter = b.dataset.tagFilter; renderMenu(); });
+  app.querySelectorAll("[data-legend-filter]").forEach((b) => b.onclick = () => {
+    const tag = b.dataset.legendFilter;
+    if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+    renderMenu();
+  });
   app.querySelectorAll("[data-fulfil]").forEach((b) => b.onclick = () => { fulfilment = b.dataset.fulfil; renderMenu(); });
   const wa = $("#whenAsap"), ws = $("#whenSched");
   if (wa) wa.onclick = () => { whenMode = "asap"; renderMenu(); };

@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Invalid JSON" });
   // Van 2026-12-25: Soft Opening Soon, locked until Van says open.
-  if (true) return json(res, 503, { error: "Temporarily closed for renovation — Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience!" });
+  if (true) return json(res, 503, { error: "Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience!" });
 
 
   const name = cleanStr(body.name, 80);

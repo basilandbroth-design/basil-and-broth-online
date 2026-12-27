@@ -53,7 +53,6 @@ const MENU = [
   { id: "dau-hu-satay", name: "Wok Stir-Fried Tofu in Satay Sauce", priceCents: 2180 },
   { id: "dau-hu-rang-muoi", name: "Salt & Pepper Tofu", priceCents: 2080 },
   { id: "bun-chay-spring-rolls", name: "Vegetarian Spring Roll Vermicelli Bowl", priceCents: 1980 },
-  { id: "bun-dau-hu-bo", name: "Crispy Tofu & Avocado Vermicelli Bowl", priceCents: 1980 },
   { id: "com-dau-hu-xa-ot", name: "Lemongrass Chilli Tofu with Jasmine Rice", priceCents: 1980 },
   { id: "soda-chanh-bac-ha", name: "Fresh Lemon & Mint Soda", priceCents: 700 },
   { id: "soda-vai-bac-ha", name: "Lychee & Mint Soda", priceCents: 800 },

@@ -472,3 +472,33 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
 /* Text-only kitchen story; duplicate white-background dish photo removed (Van 2026-12-27) */
 .scroll-story-inner{grid-template-columns:minmax(0,760px);padding:56px 20px}
 @media(max-width:760px){.scroll-story-inner{padding:42px 20px 46px}}
+
+/* Clickable menu-label filters (Van 2026-12-28) */
+.menu-legend button{appearance:none;border:2px solid transparent;background:#eef3ec;color:#1d2a1a;font:inherit;font-weight:700;text-align:left;display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 10px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.menu-legend button.active{background:#24301f;color:#fffdf6;border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441}
+.menu-legend button.active .legend-box,.menu-legend button.active .legend-dot{background:#d9a441;color:#24301f;border-color:#d9a441}
+.menu-legend button:focus-visible{outline:3px solid #d9a441;outline-offset:2px}
+.legend-check{margin-left:auto;font-size:1.15rem;font-weight:900;color:#d9a441}
+.menu-empty{padding:18px;border:1px solid #ddd3ba;border-radius:14px;background:#fffdf6;color:#3f4a3a;font-weight:650}
+.legend-spicy{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#24301f;font-size:1rem}
+.menu-legend button.active .legend-spicy{background:#d9a441}
+
+
+/* Website audit fixes (Van 2026-12-28): schedule layout + readable dark mode */
+.schedule-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:10px;width:100%}
+.schedule-fields input,.schedule-fields select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;background:#fffdf6;color:#24301f;min-height:50px}
+.seg button:disabled{opacity:.62;cursor:not-allowed}
+[data-theme="dark"] body{background:#101a13}
+[data-theme="dark"] main.wrap{background:#16241a}
+[data-theme="dark"] .card{background:#1a2a1f;color:#f6efdc;border-color:#46503c}
+[data-theme="dark"] .card-body h3,[data-theme="dark"] .variant-row,[data-theme="dark"] .variant-row b{color:#f6efdc}
+[data-theme="dark"] .desc{color:#d8dec9}
+[data-theme="dark"] .variant-list{border-top-color:#46503c}
+[data-theme="dark"] .variant-row i{border-bottom-color:#8b967d}
+[data-theme="dark"] .price{color:#f3d48a}
+[data-theme="dark"] .unavail{color:#24301f;background:#f3d48a}
+[data-theme="dark"] .filters{background:#16241a}
+[data-theme="dark"] .filters button,[data-theme="dark"] .seg button,[data-theme="dark"] .schedule-fields input,[data-theme="dark"] .schedule-fields select{background:#24301f;color:#f6efdc;border-color:#59634c}
+[data-theme="dark"] .filters button.active,[data-theme="dark"] .seg button.active{background:#f6efdc;color:#24301f;border-color:#d9a441}
+[data-theme="dark"] .menu-empty{background:#1a2a1f;color:#f6efdc;border-color:#46503c}
+@media(max-width:760px){.schedule-fields{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
