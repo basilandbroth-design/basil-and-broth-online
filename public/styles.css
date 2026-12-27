@@ -502,3 +502,13 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
 [data-theme="dark"] .filters button.active,[data-theme="dark"] .seg button.active{background:#f6efdc;color:#24301f;border-color:#d9a441}
 [data-theme="dark"] .menu-empty{background:#1a2a1f;color:#f6efdc;border-color:#46503c}
 @media(max-width:760px){.schedule-fields{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+
+/* Audit verification fixes: legend contrast, dark headings, schedule boxes */
+.menu-legend button.active span{background:transparent;color:#fffdf6}
+.menu-legend button:disabled{opacity:.58;cursor:not-allowed}
+.schedule-fields{gap:14px}
+.schedule-fields input,.schedule-fields select{display:block;margin:0;appearance:auto}
+[data-theme="dark"] main.wrap .section-head h2,[data-theme="dark"] main.wrap .fulfil-label,[data-theme="dark"] main.wrap .when-label{color:#f6efdc}
+[data-theme="dark"] main.wrap .cat-note{color:#d8dec9}
+[data-theme="dark"] .order-options{background:#1a2a1f;color:#f6efdc;border-color:#46503c}
+[data-theme="dark"] .order-options span{color:#d8dec9}

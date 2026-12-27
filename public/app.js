@@ -443,13 +443,16 @@ function dishCard(d) {
   const price = d.priceCents === null ? '<span class="ask">Ask us</span>' : `<span class="price">${money(d.priceCents)}</span>`;
   const hasChoices = d.choices && d.choices.length > 0;
   const variantGroups = (d.choices || []).filter((g) => g.required);
-  const variantRows = variantGroups.map((g) => {
-    const prices = g.options.map((o) => d.priceCents === null ? null : d.priceCents + (o.delta || 0));
-    if (new Set(prices).size === 1) {
-      return `<div class="variant-row"><span>${esc(g.options.map((o) => o.label).join(" / "))}</span><i></i><b>${prices[0] === null ? "Ask us" : money(prices[0])}</b></div>`;
-    }
-    return g.options.map((o, i) => `<div class="variant-row"><span>${esc(o.label)}</span><i></i><b>${prices[i] === null ? "Ask us" : money(prices[i])}</b></div>`).join("");
-  }).join("") + ((d.choices || []).some((g) => g.id === "fried-egg") ? `<div class="variant-row"><span>With fried egg</span><i></i><b>+$2.00</b></div>` : "");
+  const allVariantPrices = variantGroups.flatMap((g) => g.options.map((o) => d.priceCents === null ? null : d.priceCents + (o.delta || 0)));
+  const variantRows = (variantGroups.length > 1 && new Set(allVariantPrices).size === 1
+    ? `<div class="variant-row"><span>${esc(variantGroups.map((g) => g.options.map((o) => o.label).join(" / ")).join(" · "))}</span><i></i><b>${allVariantPrices[0] === null ? "Ask us" : money(allVariantPrices[0])}</b></div>`
+    : variantGroups.map((g) => {
+      const prices = g.options.map((o) => d.priceCents === null ? null : d.priceCents + (o.delta || 0));
+      if (new Set(prices).size === 1) {
+        return `<div class="variant-row"><span>${esc(g.options.map((o) => o.label).join(" / "))}</span><i></i><b>${prices[0] === null ? "Ask us" : money(prices[0])}</b></div>`;
+      }
+      return g.options.map((o, i) => `<div class="variant-row"><span>${esc(o.label)}</span><i></i><b>${prices[i] === null ? "Ask us" : money(prices[i])}</b></div>`).join("");
+    }).join("")) + ((d.choices || []).some((g) => g.id === "fried-egg") ? `<div class="variant-row"><span>With fried egg</span><i></i><b>+$2.00</b></div>` : "");
   return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}${closed ? " closed" : ""}" data-open-dish="${d.id}">
     ${dishBadges(d)}
     <img src="${d.img}" alt="${esc(d.name)}" loading="lazy">
@@ -530,7 +533,7 @@ function renderMenu() {
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}
       <input class="search-input" id="menuSearch" type="search" placeholder="Search dishes…" value="${esc(searchQ)}" aria-label="Search dishes">
     </div>
-    <div class="menu-legend" aria-label="Filter dishes by label">${[["GF","Gluten free","legend-box"],["V","Vegetarian","legend-box"],["I","Imported seafood","legend-dot"],["M","Mixed-origin seafood","legend-dot"],["A","Australian seafood","legend-dot"],["SPICY","Spicy","legend-spicy"]].map(([id,label,cls]) => `<button type="button" data-legend-filter="${id}" class="${selectedTags.has(id) ? "active" : ""}" aria-pressed="${selectedTags.has(id)}"><b class="${cls}">${id === "SPICY" ? "🌶" : id}</b><span>${label}</span>${selectedTags.has(id) ? `<span class="legend-check" aria-hidden="true">✓</span>` : ""}</button>`).join("")}</div>
+    <div class="menu-legend" aria-label="Filter dishes by label">${[["GF","Gluten free","legend-box"],["V","Vegetarian","legend-box"],["I","Imported seafood","legend-dot"],["M","Mixed-origin seafood","legend-dot"],["A","Australian seafood","legend-dot"],["SPICY","Spicy","legend-spicy"]].map(([id,label,cls]) => { const count = MENU.allDishes.filter((d) => id === "V" ? (d.cat === "chay" || (d.badges || []).includes("V")) : (d.badges || []).includes(id)).length; return `<button type="button" data-legend-filter="${id}" class="${selectedTags.has(id) ? "active" : ""}" aria-pressed="${selectedTags.has(id)}" ${count ? "" : `disabled aria-disabled="true" title="No dishes labelled ${label} yet"`}><b class="${cls}">${id === "SPICY" ? "🌶" : id}</b><span>${label}${count ? "" : " — none labelled yet"}</span>${selectedTags.has(id) ? `<span class="legend-check" aria-hidden="true">✓</span>` : ""}</button>`; }).join("")}</div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : pl.length ? "" : `<p class="menu-empty">${selectedTags.size ? "No dishes match the selected labels." : `No dishes match “${esc(searchQ)}”.`}</p>`}
     ${pl.length ? `<section class="pricelist"><h2>More dishes & drinks</h2>
