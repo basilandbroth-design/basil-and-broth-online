@@ -458,3 +458,12 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
  .card-body{padding:18px}
  .badge-tag{left:auto;right:12px;top:12px}
 }
+
+/* Favourite/story photos smaller, never full-screen on mobile (Van 2026-12-27) */
+@media(max-width:760px){
+ .fav-card{flex-basis:68%}
+ .fav-card img{aspect-ratio:1/1;object-fit:contain;background:#f6efdc;padding:8px}
+ .fav-body{padding:14px}
+ .scroll-story-media{width:76%;margin:0 auto;border-radius:22px}
+ .scroll-story-media img{aspect-ratio:1/1;object-fit:contain;background:#f6efdc;padding:8px}
+}
