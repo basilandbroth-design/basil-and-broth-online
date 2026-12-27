@@ -65,7 +65,7 @@ const BOOKING_SLOTS = (() => {
 const OCCASIONS = ["None", "Birthday", "Anniversary", "Business meal", "Date night", "Celebration", "Other"];
 
 const RENOVATION_CLOSED = true; // Van 2026-12-25: Soft Opening Soon, orders/bookings locked until Van says open
-const RENOVATION_MSG = "Temporarily closed for renovation — we're giving Basil and Broth a fresh new look. Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience; we can't wait to welcome you back!";
+const RENOVATION_MSG = "Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience. We can't wait to welcome you back!";
 function isOpenNow(now) {
   const d = now || new Date();
   if (RENOVATION_CLOSED) return false;
@@ -105,6 +105,8 @@ let schedDate = todayStr();
 let schedTime = nextSlotToday();
 // Booking draft (shared between the homepage widget and the booking panel).
 let bookingDraft = { date: todayStr(), time: "19:00", guests: 2, seating: "standard" };
+let bookingOpen = false; // Viet Soul-style: booking form opens from Book now
+let orderControlsOpen = false; // order choices open from Order now
 
 // ---------- API client (live Supabase via /api/*, or demo mode in-browser) ----------
 async function api(path, opts) {
@@ -287,7 +289,7 @@ async function refreshWidgetTimes() {
 //   special request, SMS checkbox. Table held 5 min, kept 1h30, 10-min grace.
 function renderBookingWidget() {
   if (!bookWidget) return;
-  bookWidget.hidden = view !== "menu";
+  bookWidget.hidden = view !== "menu" || !bookingOpen;
   const guestOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${bookingDraft.guests === i + 1 ? " selected" : ""}>${i + 1} guest${i ? "s" : ""}</option>`).join("")
     + `<option value="13plus"${bookingDraft.guests === "13plus" ? " selected" : ""}>13+ (call us)</option>`;
   bookWidget.innerHTML = `
@@ -420,7 +422,7 @@ function openOrderChooser() {
     <button class="primary" type="button" id="chDelivery" style="background:var(--gold);color:var(--accent-deep)">🛵 Delivery via Uber Eats</button>
     <button class="ghost" type="button" id="chClose">Close</button>
   </div></div>`;
-  const pick = (f) => { fulfilment = f; panelRoot.innerHTML = ""; renderMenu(); scrollToEl(document.querySelector(".filters"), { behavior: "smooth" }); };
+  const pick = (f) => { fulfilment = f; orderControlsOpen = true; panelRoot.innerHTML = ""; renderMenu(); scrollToEl(document.querySelector(".fulfil-bar"), { behavior: "smooth", block: "center" }); };
   $("#chPickup").onclick = () => pick("pickup");
   $("#chDinein").onclick = () => pick("dine-in");
   $("#chDelivery").onclick = () => pick("delivery");
@@ -463,7 +465,8 @@ function schedSummary() {
 }
 function renderMenu() {
   if (view !== "menu") return;
-  if (bookWidget) bookWidget.hidden = false;
+  if (bookWidget) bookWidget.hidden = !bookingOpen;
+  const sticky = $("#stickyActions"); if (sticky) sticky.hidden = false;
   const closed = !isOpenNow();
   const cat = MENU.categories.find((c) => c.id === filter) || MENU.categories[0];
   const q = norm(searchQ.trim());
@@ -479,7 +482,7 @@ function renderMenu() {
     </div>`;
   app.innerHTML = `
     ${closed ? `<div class="closed-banner">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. You can still browse the menu. <span class="cat-note">Open ${HOURS_LABEL} daily.</span>`}</div>` : ""}
-    <div class="fulfil-bar"><span class="fulfil-label">Order from…</span>
+    ${orderControlsOpen ? `<div class="fulfil-bar"><span class="fulfil-label">Order from…</span>
       <div class="seg fulfil-seg">
         <button type="button" data-fulfil="pickup" class="${fulfilment === "pickup" ? "active" : ""}">🥡 Pickup</button>
         <button type="button" data-fulfil="dine-in" class="${fulfilment === "dine-in" ? "active" : ""}">🍽️ Dine-in</button>
@@ -487,7 +490,7 @@ function renderMenu() {
       </div>
     </div>
     ${whenRow}
-    <div class="tag-filters" aria-label="Dietary filters">${[["recommended","Recommended"],["GF","Gluten free"],["vegetarian","Vegetarian"],["SPICY","Spicy"]].map(([id,label]) => `<button type="button" data-tag-filter="${id}" class="${tagFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>
+    <div class="tag-filters" aria-label="Dietary filters">${[["recommended","Recommended"],["GF","Gluten free"],["vegetarian","Vegetarian"],["SPICY","Spicy"]].map(([id,label]) => `<button type="button" data-tag-filter="${id}" class="${tagFilter === id ? "active" : ""}">${label}</button>`).join("")}</div>` : `<div class="order-options"><div><b>Ready to order?</b><span>Choose pickup, dine-in or delivery.</span></div><button type="button" id="openOrderOptionsBtn">Order options</button></div>`}
     <div class="filters">${MENU.categories.map((c) => `<button type="button" data-filter="${c.id}" class="${filter === c.id ? "active" : ""}">${c.label}</button>`).join("")}
       <input class="search-input" id="menuSearch" type="search" placeholder="Search dishes…" value="${esc(searchQ)}" aria-label="Search dishes">
     </div>
@@ -502,6 +505,7 @@ function renderMenu() {
           : cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
       </div>`).join("")}</section>` : ""}`;
+  const openOrderOptionsBtn = $("#openOrderOptionsBtn"); if (openOrderOptionsBtn) openOrderOptionsBtn.onclick = openOrderChooser;
   app.querySelectorAll("[data-tag-filter]").forEach((b) => b.onclick = () => { tagFilter = b.dataset.tagFilter; renderMenu(); });
   app.querySelectorAll("[data-fulfil]").forEach((b) => b.onclick = () => { fulfilment = b.dataset.fulfil; renderMenu(); });
   const wa = $("#whenAsap"), ws = $("#whenSched");
@@ -682,6 +686,7 @@ function goShop() {
 function renderShop() {
   panelRoot.innerHTML = ""; cartBar.innerHTML = "";
   if (bookWidget) bookWidget.hidden = true;
+  const sticky = $("#stickyActions"); if (sticky) sticky.hidden = true;
   if (view === "shop-pin") {
     app.innerHTML = `<div class="shop-box"><h2 class="serif">🔒 Shop sign-in</h2><p>Enter the shop PIN to open the order board.</p>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
@@ -914,11 +919,21 @@ function applyTheme() {
 themeBtn.onclick = () => { localStorage.setItem("bb-theme", localStorage.getItem("bb-theme") === "dark" ? "light" : "dark"); applyTheme(); };
 applyTheme();
 
-// Hero CTAs
+// Hero + sticky CTAs (Viet Soul-style quick actions)
+function openBooking() {
+  bookingOpen = true;
+  renderBookingWidget();
+  const w = $("#bookWidgetCard");
+  if (w) scrollToEl(w, { behavior: "smooth", block: "center" });
+}
 const bookNowBtn = $("#bookNowBtn");
-if (bookNowBtn) bookNowBtn.onclick = () => { const w = $("#bookWidgetCard"); if (w) scrollToEl(w, { behavior: "smooth", block: "center" }); };
+if (bookNowBtn) bookNowBtn.onclick = openBooking;
 const orderNowBtn = $("#orderNowBtn");
 if (orderNowBtn) orderNowBtn.onclick = openOrderChooser;
+const stickyBookBtn = $("#stickyBookBtn");
+if (stickyBookBtn) stickyBookBtn.onclick = openBooking;
+const stickyOrderBtn = $("#stickyOrderBtn");
+if (stickyOrderBtn) stickyOrderBtn.onclick = openOrderChooser;
 // Tapping Shop when the hash is already #shop fires no hashchange, so route
 // the click explicitly (also scrolls the PIN/board into view via renderShop).
 document.querySelectorAll('a[href="#shop"]').forEach((a) => a.addEventListener("click", () => setTimeout(goShop, 0)));
