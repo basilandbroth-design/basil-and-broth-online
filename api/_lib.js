@@ -21,7 +21,7 @@ const MENU = [
   { id: "bun-crispy-chicken", name: "Crispy Skin Chicken Vermicelli", priceCents: 1980 },
   { id: "com-chien", name: "Combination Fried Rice", priceCents: 2080,
     choices: [{ id: "style", label: "Fried rice style", required: true, options: [{ label: "Combination", delta: 0 }, { label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }, { label: "Vegetarian", delta: -130 }] }] },
-  { id: "bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef", priceCents: 2500 },
+  { id: "bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef", priceCents: 2680 },
   { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980 },
   { id: "com-ga-da-gion", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980 },
   { id: "com-bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef with Tomato Rice", priceCents: 2380 },
