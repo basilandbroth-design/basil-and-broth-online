@@ -442,3 +442,11 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
  .card{grid-template-columns:124px minmax(0,1fr)}
  .card img{width:124px;height:124px;min-height:0;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#f6efdc;padding:6px;align-self:start}
 }
+
+/* Fix stretched I badge + tidy whole-dish thumbnail (Van screenshot 2026-12-27) */
+@media(max-width:760px){
+ .card{grid-template-columns:124px minmax(0,1fr)}
+ .card img{width:108px;height:108px;margin:16px 0 0 16px;border-radius:14px}
+ .card-body{padding-left:12px}
+ .badge-tag{left:auto;right:10px;top:10px}
+}
