@@ -468,3 +468,7 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
  .scroll-story-media img{aspect-ratio:1/1;object-fit:contain;background:#f6efdc;padding:8px}
 }
 @media(max-width:760px){.scroll-story-media img{transform:none}}
+
+/* Text-only kitchen story; duplicate white-background dish photo removed (Van 2026-12-27) */
+.scroll-story-inner{grid-template-columns:minmax(0,760px);padding:56px 20px}
+@media(max-width:760px){.scroll-story-inner{padding:42px 20px 46px}}

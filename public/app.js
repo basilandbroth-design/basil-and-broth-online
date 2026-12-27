@@ -107,6 +107,7 @@ let schedTime = nextSlotToday();
 let bookingDraft = { date: todayStr(), time: "19:00", guests: 2, seating: "standard" };
 let bookingOpen = false; // Viet Soul-style: booking form opens from Book now
 let orderControlsOpen = false; // order choices open from Order now
+let lastMenuTap = null; // tapped menu control + viewport top, for scroll restore
 
 // ---------- API client (live Supabase via /api/*, or demo mode in-browser) ----------
 async function api(path, opts) {
@@ -474,6 +475,26 @@ function schedSummary() {
 }
 function renderMenu() {
   if (view !== "menu") return;
+  // Replacing #app wholesale makes iOS Safari jump back to the top of the
+  // menu after a category/option tap. Remember the tapped control and its
+  // viewport position, then put its replacement back in the same place.
+  const active = document.activeElement;
+  const anchorAttrs = ["data-filter", "data-tag-filter", "data-fulfil", "data-add", "data-inc", "data-dec"];
+  let anchorSelector = "";
+  let anchorTop = null;
+  if (lastMenuTap && Date.now() - lastMenuTap.at < 1000) {
+    anchorSelector = lastMenuTap.selector;
+    anchorTop = lastMenuTap.top;
+  } else if (active && app.contains(active)) {
+    if (active.id) anchorSelector = "#" + CSS.escape(active.id);
+    else {
+      const attr = anchorAttrs.find((name) => active.hasAttribute(name));
+      if (attr) anchorSelector = `[${attr}="${CSS.escape(active.getAttribute(attr))}"]`;
+    }
+    if (anchorSelector) anchorTop = active.getBoundingClientRect().top;
+  }
+  const previousScrollY = window.scrollY;
+  lastMenuTap = null;
   if (bookWidget) bookWidget.hidden = !bookingOpen;
   const sticky = $("#stickyActions"); if (sticky) sticky.hidden = false;
   const closed = !isOpenNow();
@@ -529,8 +550,17 @@ function renderMenu() {
     const pos = si.selectionStart;
     renderMenu();
     const again = $("#menuSearch");
-    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+    if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(pos, pos); }
   });
+  if (anchorSelector && anchorTop !== null) {
+    const replacement = app.querySelector(anchorSelector);
+    if (replacement) {
+      const delta = replacement.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+    } else if (Math.abs(window.scrollY - previousScrollY) > 1) {
+      window.scrollTo(0, previousScrollY);
+    }
+  }
 }
 function renderCartBar() {
   const n = cartCount();
@@ -868,6 +898,20 @@ function renderBoard() {
 }
 
 // ---------- global events, routing, timers ----------
+// iOS Safari does not always focus a tapped button, so capture the control
+// before its click handler re-renders the menu and loses the scroll place.
+document.addEventListener("click", (e) => {
+  const control = e.target.closest("[data-filter],[data-tag-filter],[data-fulfil],[data-add],[data-inc],[data-dec],#whenAsap,#whenSched,#menuSearch");
+  if (!control || !app.contains(control)) return;
+  let selector = "";
+  if (control.id) selector = "#" + CSS.escape(control.id);
+  else {
+    const attr = ["data-filter", "data-tag-filter", "data-fulfil", "data-add", "data-inc", "data-dec"]
+      .find((name) => control.hasAttribute(name));
+    if (attr) selector = `[${attr}="${CSS.escape(control.getAttribute(attr))}"]`;
+  }
+  if (selector) lastMenuTap = { selector, top: control.getBoundingClientRect().top, at: Date.now() };
+}, true);
 document.addEventListener("click", (e) => {
   // Tap the dimmed area around an open order sheet to close it.
   if (e.target.classList && e.target.classList.contains("panel")) { panelRoot.innerHTML = ""; return; }
