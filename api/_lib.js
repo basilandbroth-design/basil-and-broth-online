@@ -35,7 +35,6 @@ const MENU = [
     choices: [{ id: "protein", label: "Protein", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
   { id: "muc-rang-muoi", name: "Salt & Pepper Calamari", priceCents: 2280 },
   { id: "tom-rang-muoi", name: "Salt & Pepper Prawn", priceCents: 2680 },
-  { id: "suon-rang-muoi", name: "Salt & Pepper Pork", priceCents: 2180 },
   { id: "suon-ga-rang-muoi", name: "Salt & Pepper Chicken Ribs", priceCents: 2180 },
   { id: "noodle-soup-crispy-chicken", name: "Crispy Skin Chicken Noodle Soup", priceCents: 1980, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "noodle-soup-pork-chop", name: "Grilled Pork Chop Noodle Soup", priceCents: 1980, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
