@@ -436,3 +436,9 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
  .variant-row b{font-size:1.1rem}
  .price-row{margin-top:6px}
 }
+
+/* Small menu photos must show the whole dish, never crop it (Van 2026-12-27) */
+@media(max-width:760px){
+ .card{grid-template-columns:124px minmax(0,1fr)}
+ .card img{width:124px;height:124px;min-height:0;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#f6efdc;padding:6px;align-self:start}
+}
