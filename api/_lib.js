@@ -62,7 +62,6 @@ const MENU = [
   { id: "tra-chanh", name: "Lemon Iced Tea", priceCents: 700 },
   { id: "pho-chay", name: "Vegetarian Phở", priceCents: 1600, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "bun-bo-hue", name: "Spicy Beef Soup (Bún Bò Huế)", priceCents: 2080, choices: [{ id: "spiciness", label: "Spiciness", required: false, options: [{ label: "Regular spicy", delta: 0 }, { label: "Less spicy", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
-  { id: "banh-mi-thit", name: "Pork Banh Mi", priceCents: 1200 },
   { id: "mi-kho-bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500 },
   { id: "mi-kho-ga-da-gion", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980 },
   { id: "bun-cha-gio-thit", name: "Meat Spring Rolls Vermicelli", priceCents: 1980 },
@@ -79,9 +78,7 @@ const MENU = [
   { id: "sinh-to-bo", name: "Avocado Smoothie", priceCents: 900 },
   { id: "vai-dam-da", name: "Lychee Crushed", priceCents: 800 },
   { id: "vai-dau", name: "Lychee & Strawberry", priceCents: 800 },
-  { id: "xoai-dua", name: "Mango Coconut", priceCents: 800 },
-  { id: "mang-cau", name: "Soursop Shake", priceCents: 800 },
-  { id: "mit", name: "Jackfruit Shake", priceCents: 800 }
+  { id: "xoai-dua", name: "Mango Coconut", priceCents: 800 }
 ];
 const MENU_BY_ID = Object.fromEntries(MENU.map((d) => [d.id, d]));
 

@@ -84,8 +84,7 @@ window.BB_MENU = {
   ],
   // Price-list only — no photo yet. Add a real photo to move a dish into a photo card.
   priceList: [
-    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting.", choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },    { id: "banh-mi-thit", cat: "com", name: "Pork Banh Mi", priceCents: 1200, desc: "Crusty baguette, savoury pork, pâté, pickled carrot and fresh coriander." },
-    { id: "mi-kho-bo-luc-lac", cat: "mi", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500, desc: "Steamed egg noodles with wok pepper cubed wagyu beef, bean sprouts, chive and chef's sauce." },
+    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting.", choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },    { id: "mi-kho-bo-luc-lac", cat: "mi", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500, desc: "Steamed egg noodles with wok pepper cubed wagyu beef, bean sprouts, chive and chef's sauce." },
     { id: "mi-kho-ga-da-gion", cat: "mi", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980, desc: "Steamed egg noodles with crispy skin chicken, bean sprouts, chive and chef's sauce." },
     { id: "bun-cha-gio-thit", cat: "bun", name: "Meat Spring Rolls Vermicelli", priceCents: 1980, desc: "Crisp meat spring rolls over vermicelli, herbs and house fish sauce." },
     { id: "cha-gio-chay", cat: "chay", name: "Vegetarian Spring Rolls (4pcs)", priceCents: 1180, badges: ["V"], desc: "Crisp golden vegetarian spring rolls, crunchy outside and savoury inside, with fish sauce dip." },
@@ -101,9 +100,7 @@ window.BB_MENU = {
     { id: "sinh-to-bo", cat: "drinks", name: "Avocado Smoothie", priceCents: 900, desc: "Thick and creamy avocado smoothie, naturally sweet." },
     { id: "vai-dam-da", cat: "drinks", name: "Lychee Crushed", priceCents: 800, desc: "Crushed lychee over ice, sweet and refreshing." },
     { id: "vai-dau", cat: "drinks", name: "Lychee & Strawberry", priceCents: 800, desc: "Lychee and strawberry smoothie, sweet and refreshing." },
-    { id: "xoai-dua", cat: "drinks", name: "Mango Coconut", priceCents: 800, desc: "Mango and coconut smoothie, tropical and creamy." },
-    { id: "mang-cau", cat: "drinks", name: "Soursop Shake", priceCents: 800, desc: "Creamy soursop shake, tangy and refreshing." },
-    { id: "mit", cat: "drinks", name: "Jackfruit Shake", priceCents: 800, desc: "Creamy jackfruit shake, sweet and fragrant." }
+    { id: "xoai-dua", cat: "drinks", name: "Mango Coconut", priceCents: 800, desc: "Mango and coconut smoothie, tropical and creamy." }
   ]
 };
 window.BB_MENU.allDishes = window.BB_MENU.dishes.concat(window.BB_MENU.priceList);
