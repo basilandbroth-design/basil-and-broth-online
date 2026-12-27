@@ -66,7 +66,8 @@ window.BB_MENU = {
         { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodle", delta: 0 }, { label: "Flat rice noodle", delta: 0 }] },
         { id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }
       ] },
-    { id: "mi-kho-ga-rang-muoi", cat: "mi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080, best: false, img: "images/mi-kho-ga-rang-muoi.jpg", desc: "Steamed egg noodles with crunchy salt and pepper chicken, bean sprouts, chive and chef's sauce." },
+    { id: "mi-kho-ga-rang-muoi", cat: "mi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080, best: false, img: "images/mi-kho-ga-rang-muoi-20261228.jpg", desc: "Steamed egg noodles with crunchy salt and pepper chicken, bean sprouts, chive and chef's sauce." },
+    { id: "mi-kho-bo-luc-lac", cat: "mi", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500, best: false, img: "images/mi-kho-bo-luc-lac-20261228.jpg", desc: "Steamed egg noodles with wok pepper cubed wagyu beef, bean sprouts, chive and chef's sauce." },
     { id: "mi-xao-hu-tieu", cat: "mi", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080, best: false, img: "images/mi-xao-hu-tieu.jpg", badges: ["I"], desc: "Wok stir-fried flat rice noodles with seasonal vegetables in oyster sauce — beef or chicken, seafood +$2.",
       choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
     { id: "mi-xao-trung", cat: "mi", name: "Crispy Noodle Stir-Fry", priceCents: 2080, best: false, img: "images/mi-xao-trung.jpg", badges: ["I"], desc: "Crispy egg noodles wok-tossed with seasonal vegetables in oyster sauce — choose beef, chicken or seafood (+$2).",
@@ -84,8 +85,7 @@ window.BB_MENU = {
   ],
   // Price-list only — no photo yet. Add a real photo to move a dish into a photo card.
   priceList: [
-    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting.", choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },    { id: "mi-kho-bo-luc-lac", cat: "mi", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500, desc: "Steamed egg noodles with wok pepper cubed wagyu beef, bean sprouts, chive and chef's sauce." },
-    { id: "mi-kho-ga-da-gion", cat: "mi", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980, desc: "Steamed egg noodles with crispy skin chicken, bean sprouts, chive and chef's sauce." },
+    { id: "pho-chay", cat: "pho", name: "Vegetarian Phở", priceCents: 1600, badges: ["V"], desc: "Light vegetable broth, tofu and mushrooms over rice noodles, fresh and comforting.", choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },    { id: "mi-kho-ga-da-gion", cat: "mi", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980, desc: "Steamed egg noodles with crispy skin chicken, bean sprouts, chive and chef's sauce." },
     { id: "bun-cha-gio-thit", cat: "bun", name: "Meat Spring Rolls Vermicelli", priceCents: 1980, desc: "Crisp meat spring rolls over vermicelli, herbs and house fish sauce." },
     { id: "cha-gio-chay", cat: "chay", name: "Vegetarian Spring Rolls (4pcs)", priceCents: 1180, badges: ["V"], desc: "Crisp golden vegetarian spring rolls, crunchy outside and savoury inside, with fish sauce dip." },
     { id: "chanh-lime-bitters", cat: "drinks", name: "Lemon, Lime & Bitters", priceCents: 700, desc: "Classic lemon, lime and bitters over ice, bright and refreshing." },
