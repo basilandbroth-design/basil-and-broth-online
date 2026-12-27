@@ -450,3 +450,11 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
  .card-body{padding-left:12px}
  .badge-tag{left:auto;right:10px;top:10px}
 }
+
+/* Restore original full-width dish photos; options stay below description (Van 2026-12-27) */
+@media(max-width:760px){
+ .card{display:flex;flex-direction:column}
+ .card img{width:100%;height:auto;min-height:0;margin:0;padding:0;border-radius:0;aspect-ratio:1/1;object-fit:cover;background:none}
+ .card-body{padding:18px}
+ .badge-tag{left:auto;right:12px;top:12px}
+}
