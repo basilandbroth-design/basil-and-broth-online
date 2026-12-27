@@ -442,13 +442,22 @@ function dishCard(d) {
   const closed = !isOpenNow();
   const price = d.priceCents === null ? '<span class="ask">Ask us</span>' : `<span class="price">${money(d.priceCents)}</span>`;
   const hasChoices = d.choices && d.choices.length > 0;
+  const variantGroups = (d.choices || []).filter((g) => g.required);
+  const variantRows = variantGroups.map((g) => {
+    const prices = g.options.map((o) => d.priceCents === null ? null : d.priceCents + (o.delta || 0));
+    if (variantGroups.length > 1 && new Set(prices).size === 1) {
+      return `<div class="variant-row"><span>${esc(g.options.map((o) => o.label).join(" / "))}</span><i></i><b>${prices[0] === null ? "Ask us" : money(prices[0])}</b></div>`;
+    }
+    return g.options.map((o, i) => `<div class="variant-row"><span>${esc(o.label)}</span><i></i><b>${prices[i] === null ? "Ask us" : money(prices[i])}</b></div>`).join("");
+  }).join("");
   return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}${closed ? " closed" : ""}" data-open-dish="${d.id}">
     ${dishBadges(d)}
     <img src="${d.img}" alt="${esc(d.name)}" loading="lazy">
     <div class="card-body">
       <h3>${esc(d.name)}</h3>
       <p class="desc">${esc(d.desc)}</p>
-      <div class="price-row">${price}
+      ${variantRows ? `<div class="variant-list" aria-label="Options and prices">${variantRows}</div>` : ""}
+      <div class="price-row">${variantRows ? "<span></span>" : price}
         ${closed ? `<span class="unavail">Unavailable</span>`
           : c ? `<span class="qty-row"><button type="button" data-dec="${key}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${key}" aria-label="Add one">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}">${hasChoices ? "Choose options" : "Add · " + (d.priceCents === null ? "Ask us" : money(d.priceCents))}</button>`}

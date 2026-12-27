@@ -413,3 +413,10 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
 @media(prefers-reduced-motion:reduce){
  .scroll-story h2,.scroll-story-line,.scroll-story-media,.scroll-story-media img{transition:none;transform:none;opacity:1}
 }
+
+/* Inline dish options with final prices (Viet Soul-style, Van 2026-12-27) */
+.variant-list{display:flex;flex-direction:column;gap:2px;margin-top:8px;border-top:1px solid #eee3cb;padding-top:8px}
+.variant-row{display:flex;align-items:baseline;gap:10px;min-height:34px;font-size:1.02rem;color:#1d2a1a}
+.variant-row span{font-weight:650}
+.variant-row i{flex:1;border-bottom:2px dotted #cfc3a5;transform:translateY(-3px)}
+.variant-row b{font-size:1.08rem;font-weight:900;color:#1d2a1a;white-space:nowrap}
