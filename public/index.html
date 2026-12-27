@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Soft Opening Soon wording while ordering/booking are locked.
      When the shop opens, restore "| Order Online" title and
      "book a table or order online" descriptions below. -->
@@ -41,7 +41,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261227-whole-photos">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<meta name="theme-color" content="#14301f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Basil &amp; Broth">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="/splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/splash/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 </head>
 <body>
 <header class="hero">
@@ -126,23 +145,29 @@
 <script>
 (function(){
  var dishes=[
-  {id:"pho-bo-tai",n:"Premium Wagyu Pho",p:"$19.80",img:"images/hero-pho-wagyu-poster.jpg",d:"Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion."},
-  {id:"pho-bo-dac-biet",n:"Special Beef Phở",p:"$21.80",img:"images/hero-pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
-  {id:"bun-bo-hue",n:"Spicy Beef Soup (Bún Bò Huế)",p:"$20.80",img:"images/hero-bun-bo-hue.jpg",d:"Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs."},
-  {id:"bun-thit-nuong-cha-gio",n:"Vermicelli with Grilled Pork & Spring Rolls",p:"$20.80",img:"images/hero-bun-thit-nuong-cha-gio.jpg",d:"Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce."},
-  {id:"com-ga-da-gion",n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/hero-com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
-  {id:"bo-luc-lac",n:"Wagyu Wok Pepper Cubed Beef",p:"$26.80",img:"images/hero-bo-luc-lac.jpg",d:"Tender wok pepper cubed wagyu beef, seared with capsicum and onion, rich and peppery."},
-  {id:"com-chien",n:"Combination Fried Rice",p:"$20.80",img:"images/hero-com-chien-dac-biet.jpg",d:"Wok-tossed fried rice with egg, vegetables and your choice of protein."}
+  {id:"pho-bo-tai",n:"Premium Wagyu Pho",p:"$19.80",img:"images/hero-premium-wagyu-pho-20261227.jpg",d:"Slow-simmered beef broth, silky rice noodles and premium wagyu beef, finished with fresh herbs and onion."},
+  {id:"goi-cuon",n:"Fresh Rice Paper Rolls",p:"$9.80",img:"images/hero-fresh-rice-paper-rolls-20261227.jpg",d:"Fresh rice paper rolls with vermicelli and herbs, served with peanut sauce — choose prawn, prawn and pork, or tofu."},
+  {id:"bun-thit-nuong-cha-gio",n:"Vermicelli with Grilled Pork & Spring Rolls",p:"$20.80",img:"images/hero-vermicelli-grilled-pork-spring-rolls-20261227.jpg",d:"Char-grilled pork and a crisp spring roll over vermicelli, herbs and sweet fish sauce."},
+  {id:"bun-bo-hue",n:"Spicy Beef Soup (Bún Bò Huế)",p:"$20.80",img:"images/hero-spicy-beef-soup-20261227.jpg",d:"Spicy lemongrass beef broth with round rice noodles, tender beef and fresh herbs."},
+  {id:"bo-luc-lac",n:"Wagyu Wok Pepper Cubed Beef",p:"$26.80",img:"images/hero-wagyu-wok-pepper-cubed-beef-20261227.jpg",d:"Tender wok pepper cubed wagyu beef, seared with capsicum and onion, rich and peppery."}
  ];
  var N=dishes.length;
  var arc=document.getElementById('plateArc'),title=document.getElementById('arcTitle'),price=document.getElementById('arcPrice');
- var imgs=dishes.map(function(d,idx){
-  var i=document.createElement('img');i.className='plate';i.src=d.img;i.alt=d.n;i.title=d.n;
-  i.draggable=false;i.dataset.idx=idx;i.setAttribute('role','button');i.tabIndex=0;
-  i.setAttribute('aria-label',d.n+' — tap to see it in the menu');
-  i.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tapDish(idx);}});
-  arc.appendChild(i);return i;
- });
+ var imgs=[];
+ for(var copy=0;copy<3;copy++){
+  dishes.forEach(function(d,idx){
+   var i=document.createElement('img');i.className='plate';i.src=d.img;i.alt=copy===1?d.n:'';i.title=d.n;
+   i.width=640;i.height=640;i.decoding='async';i.draggable=false;i.dataset.idx=idx;
+   if(copy===1){
+    i.setAttribute('role','button');i.tabIndex=0;
+    i.setAttribute('aria-label',d.n+' — tap to see it in the menu');
+    i.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tapDish(idx);}});
+   }else{
+    i.setAttribute('aria-hidden','true');i.tabIndex=-1;
+   }
+   arc.appendChild(i);imgs.push(i);
+  });
+ }
  /* Continuous carousel: pos is a float in dish units, so dragging moves the
     plates with the finger and every animation is eased frame by frame. */
  var pos=0,shownIdx=-1,animId=null,dragging=false,timer=null;
@@ -156,9 +181,10 @@
   return Math.min(pw*.62,Math.max(pw*.42,(half-pw*.36)/2));
  }
  function render(){
+  if(pos<0||pos>=N)pos=((pos%N)+N)%N;
   var sp=spacingPx();
   imgs.forEach(function(im,i){
-   var off=i-pos; off=((off%N)+N)%N; if(off>N/2)off-=N;
+   var off=(i-N)-pos;
    var a=Math.abs(off);
    var x=off*sp, y=a*a*7, sc=Math.max(.45,1-a*.16);
    im.style.transform='translateX(calc(-50% + '+x+'px)) translateY('+y+'px) scale('+sc+')';
@@ -186,7 +212,7 @@
   if(delta>N/2)delta-=N;
   return base+delta;
  }
- function restart(){clearInterval(timer);clearTimeout(timer);timer=setInterval(function(){if(!dragging)animateTo(Math.round(pos)+1,900);},3500);}
+ function restart(){clearInterval(timer);clearTimeout(timer);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){if(!dragging)animateTo(Math.round(pos)+1,900);},3500);}
  function pauseRotate(){clearInterval(timer);clearTimeout(timer);timer=setTimeout(restart,8000);}
  function go(d){animateTo(Math.round(pos)+d,550);pauseRotate();}
  document.getElementById('arcNext').onclick=function(){go(1);};
@@ -257,13 +283,17 @@
  arc.addEventListener('pointercancel',function(e){endDrag(e,true);});
  render();restart();
  window.addEventListener('resize',render);
- var favIdx=[0,3,4,5];
+ var favDishes=[
+  {id:"pho-bo-dac-biet",n:"Special Beef Phở",p:"$21.80",img:"images/hero-pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
+  {id:"com-ga-da-gion",n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/hero-com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
+  {id:"com-chien",n:"Combination Fried Rice",p:"$20.80",img:"images/hero-com-chien-dac-biet.jpg",d:"Wok-tossed fried rice with egg, vegetables and your choice of protein."},
+  {id:"com-suon",n:"Grilled Pork Chop Rice",p:"$19.80",img:"images/com-suon.jpg",d:"Char-grilled pork chop over broken rice, with pickled vegetables and fish sauce."}
+ ];
  var grid=document.getElementById('favGrid');
- favIdx.forEach(function(idx){
-  var d=dishes[idx];
+ favDishes.forEach(function(d){
   var b=document.createElement('button');b.type='button';b.className='fav-card';
   b.setAttribute('aria-label',d.n+' — see it in the menu');
-  b.innerHTML='<img src="'+d.img+'" alt="'+d.n+'"><span class="fav-body"><span class="nm">'+d.n+'</span><span class="fav-desc">'+d.d+'</span><span class="fav-price">'+d.p+'</span></span>';
+  b.innerHTML='<img src="'+d.img+'" alt="'+d.n+'" loading="lazy" decoding="async"><span class="fav-body"><span class="nm">'+d.n+'</span><span class="fav-desc">'+d.d+'</span><span class="fav-price">'+d.p+'</span></span>';
   b.onclick=function(){scrollToDish(d.id)};grid.appendChild(b);
  });
  var story=document.getElementById('scrollStory');
@@ -283,5 +313,6 @@
 </script>
 <script src="menu.js"></script>
 <script src="app.js?v=20261227-scroll-fix"></script>
+<script src="pwa-register.js" defer></script>
 </body>
 </html>
