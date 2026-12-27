@@ -66,7 +66,6 @@ const MENU = [
   { id: "mi-kho-ga-da-gion", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980 },
   { id: "bun-cha-gio-thit", name: "Meat Spring Rolls Vermicelli", priceCents: 1980 },
   { id: "cha-gio-chay", name: "Vegetarian Spring Rolls (4pcs)", priceCents: 1180 },
-  { id: "tra-oi-thao-moc", name: "Guava Herbal Iced Tea", priceCents: 800 },
   { id: "chanh-lime-bitters", name: "Lemon, Lime & Bitters", priceCents: 700 },
   { id: "nuoc-dua", name: "Coconut Water", priceCents: 700 },
   { id: "nuoc-suoi", name: "Bottled Water", priceCents: 400 },

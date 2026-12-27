@@ -88,7 +88,6 @@ window.BB_MENU = {
     { id: "mi-kho-ga-da-gion", cat: "mi", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980, desc: "Steamed egg noodles with crispy skin chicken, bean sprouts, chive and chef's sauce." },
     { id: "bun-cha-gio-thit", cat: "bun", name: "Meat Spring Rolls Vermicelli", priceCents: 1980, desc: "Crisp meat spring rolls over vermicelli, herbs and house fish sauce." },
     { id: "cha-gio-chay", cat: "chay", name: "Vegetarian Spring Rolls (4pcs)", priceCents: 1180, badges: ["V"], desc: "Crisp golden vegetarian spring rolls, crunchy outside and savoury inside, with fish sauce dip." },
-    { id: "tra-oi-thao-moc", cat: "drinks", name: "Guava Herbal Iced Tea", priceCents: 800, desc: "House-made guava herbal iced tea, light and fragrant." },
     { id: "chanh-lime-bitters", cat: "drinks", name: "Lemon, Lime & Bitters", priceCents: 700, desc: "Classic lemon, lime and bitters over ice, bright and refreshing." },
     { id: "nuoc-dua", cat: "drinks", name: "Coconut Water", priceCents: 700, desc: "Fresh coconut water, naturally sweet and cool." },
     { id: "nuoc-suoi", cat: "drinks", name: "Bottled Water", priceCents: 400, desc: "Chilled bottled water." },
