@@ -527,7 +527,7 @@ function renderMenu() {
     <div class="menu-legend" aria-label="Menu legend"><span><b class="legend-box">GF</b> Gluten free</span><span><b class="legend-box">V</b> Vegetarian</span><span><b class="legend-dot">I</b> Imported seafood</span><span><b class="legend-dot">M</b> Mixed-origin seafood</span><span><b class="legend-dot">A</b> Australian seafood</span></div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : `<p>No dishes match “${esc(searchQ)}”.</p>`}
-    ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2><p class="cat-note">No photo yet — approved prices</p>
+    ${pl.length ? `<section class="pricelist"><h2>More from the menu</h2>
       ${pl.map((d) => `<div class="pl-row"><div class="pl-info" data-open-dish="${d.id}"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
         ${cart[d.id] ? `<input class="note-input" data-noteinput="${d.id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(cart[d.id].note)}">` : ""}</div>
         <span class="price">${money(d.priceCents)}</span>
