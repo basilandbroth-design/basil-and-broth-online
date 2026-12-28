@@ -4,7 +4,7 @@
 const crypto = require("crypto");
 
 const MENU = [
-  { id: "pho-bo-tai", name: "Premium Wagyu Pho", priceCents: 1980, choices: [{ id: "beef-doneness", label: "Beef", required: false, options: [{ label: "Rare beef", delta: 0 }, { label: "Well-done beef", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
+  { id: "pho-bo-tai", name: "Premium Wagyu Pho", priceCents: 2080, choices: [{ id: "beef-doneness", label: "Beef", required: false, options: [{ label: "Rare beef", delta: 0 }, { label: "Well-done beef", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "pho-bo-dac-biet", name: "Special Beef Phở", priceCents: 2180, choices: [{ id: "beef-doneness", label: "Beef", required: false, options: [{ label: "Rare beef", delta: 0 }, { label: "Well-done beef", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "pho-ga", name: "Chicken Phở", priceCents: 1980, choices: [{ id: "broth", label: "Broth", required: true, options: [{ label: "Chicken broth", delta: 0 }, { label: "Beef broth", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "pho-nam", name: "Beef Brisket Phở", priceCents: 1980, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
@@ -20,13 +20,13 @@ const MENU = [
   { id: "bun-suon-nuong", name: "Vermicelli with Grilled Pork Chop", priceCents: 1980 },
   { id: "bun-crispy-chicken", name: "Crispy Skin Chicken Vermicelli", priceCents: 1980 },
   { id: "com-chien", name: "Combination Fried Rice", priceCents: 2080,
-    choices: [{ id: "style", label: "Fried rice style", required: true, options: [{ label: "Combination", delta: 0 }, { label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }, { label: "Vegetarian", delta: -130 }] }, { id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 200 }] }] },
-  { id: "bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef", priceCents: 2680 },
-  { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 200 }] }] },
-  { id: "com-ga-da-gion", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 200 }] }] },
-  { id: "com-bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef with Tomato Rice", priceCents: 2380, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 200 }] }] },
-  { id: "com-bo-xa-ot", name: "Lemongrass Chilli Chicken or Beef Rice", priceCents: 2080,
-    choices: [{ id: "protein", label: "Chicken or beef", required: true, options: [{ label: "Chicken", delta: 0 }, { label: "Beef", delta: 0 }] }, { id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 200 }] }] },
+    choices: [{ id: "style", label: "Fried rice style", required: true, options: [{ label: "Combination", delta: 0 }, { label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }, { label: "Vegetarian", delta: -130 }] }, { id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
+  { id: "bo-luc-lac", name: "Wok Pepper Cubed Wagyu", priceCents: 2680 },
+  { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
+  { id: "com-ga-da-gion", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
+  { id: "com-bo-luc-lac", name: "Wok Pepper Cubed Wagyu with Tomato Rice", priceCents: 2380, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
+  { id: "com-bo-xa-ot", name: "Lemongrass Chilli Chicken or Beef", priceCents: 2080,
+    choices: [{ id: "protein", label: "Chicken or beef", required: true, options: [{ label: "Chicken", delta: 0 }, { label: "Beef", delta: 0 }] }, { id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
   { id: "ga-xao-la-que", name: "Chilli Basil Stir-Fry (Beef or Chicken)", priceCents: 2280,
     choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }] },
   { id: "mongolian-beef", name: "Mongolian Beef", priceCents: 2280 },
@@ -40,12 +40,8 @@ const MENU = [
   { id: "noodle-soup-pork-chop", name: "Grilled Pork Chop Noodle Soup", priceCents: 1980, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "noodle-soup-wonton-charsiu", name: "Char Siu Pork & Wontons Noodle Soup", priceCents: 2080, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "noodle-soup-seafood", name: "Combination Seafood Noodle Soup", priceCents: 2080, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
-  { id: "mi-kho", name: "Dry Noodles (Egg Noodle or Flat Rice Noodle)", priceCents: 2080,
-    choices: [
-      { id: "noodle", label: "Noodles", required: true, options: [{ label: "Egg noodle", delta: 0 }, { label: "Flat rice noodle", delta: 0 }] },
-      { id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }] }
-    ] },
   { id: "mi-kho-ga-rang-muoi", name: "Salt & Pepper Chicken Dry Noodle", priceCents: 2080 },
+  { id: "mi-kho-suon-nuong", name: "Grilled Pork Chop Dry Noodle", priceCents: 2080 },
   { id: "mi-xao-hu-tieu", name: "Flat Rice Noodles in Oyster Sauce", priceCents: 2080,
     choices: [{ id: "protein", label: "Beef or chicken", required: true, options: [{ label: "Beef", delta: 0 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }] }] },
   { id: "mi-xao-trung", name: "Crispy Noodle Stir-Fry", priceCents: 2080,
@@ -59,9 +55,8 @@ const MENU = [
   { id: "tra-dao", name: "Peach Iced Tea", priceCents: 800 },
   { id: "tra-vai", name: "Lychee Iced Tea", priceCents: 800 },
   { id: "tra-chanh", name: "Lemon Iced Tea", priceCents: 700 },
-  { id: "pho-chay", name: "Vegetarian Phở", priceCents: 1600, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "bun-bo-hue", name: "Spicy Beef Soup (Bún Bò Huế)", priceCents: 2080, choices: [{ id: "spiciness", label: "Spiciness", required: false, options: [{ label: "Regular spicy", delta: 0 }, { label: "Less spicy", delta: 0 }] }, { id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
-  { id: "mi-kho-bo-luc-lac", name: "Wagyu Wok Pepper Cubed Beef Dry Noodle", priceCents: 2500 },
+  { id: "mi-kho-bo-luc-lac", name: "Wok Pepper Cubed Wagyu Dry Noodle", priceCents: 2500 },
   { id: "mi-kho-ga-da-gion", name: "Crispy Skin Chicken Dry Noodle", priceCents: 1980 },
   { id: "bun-cha-gio-thit", name: "Meat Spring Rolls Vermicelli", priceCents: 1980 },
   { id: "cha-gio-chay", name: "Vegetarian Spring Rolls (4pcs)", priceCents: 1180 },
@@ -76,7 +71,19 @@ const MENU = [
   { id: "sinh-to-bo", name: "Avocado Smoothie", priceCents: 900 },
   { id: "vai-dam-da", name: "Lychee Crushed", priceCents: 800 },
   { id: "vai-dau", name: "Lychee & Strawberry", priceCents: 800 },
-  { id: "xoai-dua", name: "Mango Coconut", priceCents: 800 }
+  { id: "xoai-dua", name: "Mango Coconut", priceCents: 800 },
+  { id: "veg-fried-rice", name: "Veg Fried Rice", priceCents: 1950 },
+  { id: "tofu-rolls", name: "Tofu Rolls", priceCents: 980 },
+  { id: "addon-plain-pho", name: "Plain Small Bowl Phở", priceCents: 800 },
+  { id: "addon-jasmine-rice-small", name: "Jasmine Steam Rice (Small)", priceCents: 300 },
+  { id: "addon-jasmine-rice-large", name: "Jasmine Steam Rice (Large)", priceCents: 500 },
+  { id: "addon-tomato-rice-small", name: "Tomato Rice (Small)", priceCents: 400 },
+  { id: "addon-tomato-rice-large", name: "Tomato Rice (Large)", priceCents: 600 },
+  { id: "addon-fried-egg", name: "Fried Egg", priceCents: 300 },
+  { id: "addon-pork-chop", name: "Grilled Pork Chop (1 pc)", priceCents: 800 },
+  { id: "addon-crispy-chicken", name: "Crispy Skin Chicken (1 pc)", priceCents: 1400 },
+  { id: "addon-extra-noodle", name: "Extra Noodle to a Dish", priceCents: 200 },
+  { id: "addon-extra-meat", name: "Extra Meat to a Dish", priceCents: 400 }
 ];
 const MENU_BY_ID = Object.fromEntries(MENU.map((d) => [d.id, d]));
 

@@ -452,7 +452,7 @@ function dishCard(d) {
         return `<div class="variant-row"><span>${esc(g.options.map((o) => o.label).join(" / "))}</span><i></i><b>${prices[0] === null ? "Ask us" : money(prices[0])}</b></div>`;
       }
       return g.options.map((o, i) => `<div class="variant-row"><span>${esc(o.label)}</span><i></i><b>${prices[i] === null ? "Ask us" : money(prices[i])}</b></div>`).join("");
-    }).join("")) + ((d.choices || []).some((g) => g.id === "fried-egg") ? `<div class="variant-row"><span>With fried egg</span><i></i><b>+$2.00</b></div>` : "");
+    }).join("")) + ((d.choices || []).some((g) => g.id === "fried-egg") ? `<div class="variant-row"><span>With fried egg</span><i></i><b>+$3.00</b></div>` : "");
   return `<article class="card${d.wide ? " wide" : ""}${d.best ? " best" : ""}${closed ? " closed" : ""}" data-open-dish="${d.id}">
     ${dishBadges(d)}
     <img src="${d.img}" alt="${esc(d.name)}" loading="lazy">
