@@ -8,6 +8,7 @@
 //     dishes whose description genuinely offers a choice (protein / sauce /
 //     noodle type). Deltas in cents; +$2 seafood come from the
 //     dish descriptions themselves. Do not add choices to other dishes.
+//   unavailable: true — shown as "Sorry, not available yet" and cannot be ordered.
 //   badges: ["GF", "VG", "SPICY", "MOST POPULAR", "NEW", "MUST TRY"] — the
 //     card renderer shows them when present. NONE are assigned yet: the menu
 //     data has no GF/VG/spicy flags, so do not guess them. "Best Seller"
@@ -21,7 +22,7 @@ window.BB_MENU = {
     { id: "com", label: "Rice & Mains", note: "Prices as listed" },
     { id: "mi", label: "Noodles", note: "Prices as listed" },
     { id: "chay", label: "Vegetarian", note: "Prices as listed" },
-    { id: "drinks", label: "Drinks", note: "Prices as listed" },
+    { id: "drinks", label: "Drinks", note: "Sorry, smoothies are not available yet. We apologise for the inconvenience and hope to serve them soon." },
     { id: "addons", label: "Add On", note: "Extras & Sides · Prices as listed" }
   ],
   dishes: [
@@ -94,10 +95,7 @@ window.BB_MENU = {
     { id: "ca-phe-den-da", cat: "drinks", name: "Vietnamese Iced Long Black", priceCents: 700, desc: "Strong Vietnamese long black over ice, bold and smooth." },
     { id: "bac-xiu", cat: "drinks", name: "Sai Gon Style Coffee", priceCents: 700, desc: "Sai Gon style milky coffee, sweet and smooth over ice." },
     { id: "ca-phe-dua", cat: "drinks", name: "Coconut Coffee", priceCents: 800, desc: "Vietnamese coffee with creamy coconut, rich and smooth." },
-    { id: "sinh-to-bo", cat: "drinks", name: "Avocado Smoothie", priceCents: 900, desc: "Thick and creamy avocado smoothie, naturally sweet." },
     { id: "vai-dam-da", cat: "drinks", name: "Lychee Crushed", priceCents: 800, desc: "Crushed lychee over ice, sweet and refreshing." },
-    { id: "vai-dau", cat: "drinks", name: "Lychee & Strawberry", priceCents: 800, desc: "Lychee and strawberry smoothie, sweet and refreshing." },
-    { id: "xoai-dua", cat: "drinks", name: "Mango Coconut", priceCents: 800, desc: "Mango and coconut smoothie, tropical and creamy." },
     { id: "addon-plain-pho", cat: "addons", name: "Plain Small Bowl Phở", priceCents: 800, desc: "Add on — plain small bowl of phở." },
     { id: "addon-jasmine-rice-small", cat: "addons", name: "Jasmine Steam Rice (Small)", priceCents: 300, desc: "Add on — small jasmine steam rice." },
     { id: "addon-jasmine-rice-large", cat: "addons", name: "Jasmine Steam Rice (Large)", priceCents: 500, desc: "Add on — large jasmine steam rice." },

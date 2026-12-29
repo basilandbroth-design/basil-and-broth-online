@@ -67,8 +67,10 @@ module.exports = async (req, res) => {
   let hasAskItems = false;
   const items = [];
   for (const raw of body.items.slice(0, 30)) {
+    if (["sinh-to-bo", "vai-dau", "xoai-dua"].includes(raw && raw.dishId)) return json(res, 400, { error: "Sorry, smoothies are not available yet. We apologise for the inconvenience." });
     const dish = MENU_BY_ID[raw && raw.dishId];
     if (!dish) return json(res, 400, { error: `Unknown dish: ${raw && raw.dishId}` });
+    if (dish.unavailable) return json(res, 400, { error: `Sorry, ${dish.name} is not available yet.` });
     const qty = Math.max(1, Math.min(20, parseInt(raw.qty, 10) || 1));
     let delta = 0, choiceLabel = "";
     try { ({ delta, label: choiceLabel } = choiceDelta(dish, raw.choices || [])); }

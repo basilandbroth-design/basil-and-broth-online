@@ -225,7 +225,7 @@ function lineUnitPrice(c) { const d = byId[c.dishId]; return d && d.priceCents !
 function cartPricedTotal() { return Object.values(cart).reduce((s, c) => { const u = lineUnitPrice(c); return s + (u === null ? 0 : u * c.qty); }, 0); }
 function cartHasAsk() { return Object.values(cart).some((c) => byId[c.dishId]?.priceCents === null); }
 function addToCart(dishId, qty, note, choices) {
-  const d = byId[dishId]; if (!d) return;
+  const d = byId[dishId]; if (!d || d.unavailable) return;
   const { delta, label } = demoChoiceDelta(d, choices || []);
   const key = lineKey(dishId, choices || []);
   const prev = cart[key];
@@ -439,7 +439,7 @@ function dishBadges(d) {
 function dishCard(d) {
   const key = d.id;
   const c = cart[key];
-  const closed = !isOpenNow();
+  const closed = !isOpenNow() || d.unavailable;
   const price = d.priceCents === null ? '<span class="ask">Ask us</span>' : `<span class="price">${money(d.priceCents)}</span>`;
   const hasChoices = d.choices && d.choices.length > 0;
   const variantGroups = (d.choices || []).filter((g) => g.required);
@@ -461,7 +461,7 @@ function dishCard(d) {
       <p class="desc">${esc(d.desc)}</p>
       ${variantRows ? `<div class="variant-list" aria-label="Options and prices">${variantRows}</div>` : ""}
       <div class="price-row">${variantGroups.length ? "<span></span>" : price}
-        ${closed ? `<span class="unavail">${RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
+        ${closed ? `<span class="unavail">${d.unavailable ? "Sorry, not available yet" : RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
           : c ? `<span class="qty-row"><button type="button" data-dec="${key}" aria-label="Remove one">−</button><b>${c.qty}</b><button type="button" data-inc="${key}" aria-label="Add one">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}">${hasChoices ? "Choose options" : "Add · " + (d.priceCents === null ? "Ask us" : money(d.priceCents))}</button>`}
       </div>
@@ -536,11 +536,11 @@ function renderMenu() {
     <div class="menu-legend" aria-label="Filter dishes by label">${[["GF","Gluten free","legend-box"],["V","Vegetarian","legend-box"],["I","Imported seafood","legend-dot"],["M","Mixed-origin seafood","legend-dot"],["A","Australian seafood","legend-dot"],["SPICY","Spicy","legend-spicy"]].map(([id,label,cls]) => { const count = MENU.allDishes.filter((d) => id === "V" ? (d.cat === "chay" || (d.badges || []).includes("V")) : (d.badges || []).includes(id)).length; return `<button type="button" data-legend-filter="${id}" class="${selectedTags.has(id) ? "active" : ""}" aria-pressed="${selectedTags.has(id)}" ${count ? "" : `disabled aria-disabled="true" title="No dishes labelled ${label} yet"`}><b class="${cls}">${id === "SPICY" ? "🌶" : id}</b><span>${label}${count ? "" : " — none labelled yet"}</span>${selectedTags.has(id) ? `<span class="legend-check" aria-hidden="true">✓</span>` : ""}</button>`; }).join("")}</div>
     <div class="section-head"><h2>${esc(heading)}</h2><span class="cat-note">${esc(cat.note || "Menu v3 prices")}</span></div>
     ${dishes.length ? `<div class="grid">${dishes.map(dishCard).join("")}</div>` : pl.length ? "" : `<p class="menu-empty">${selectedTags.size ? "No dishes match the selected labels." : `No dishes match “${esc(searchQ)}”.`}</p>`}
-    ${pl.length ? `<section class="pricelist"><h2>More dishes & drinks</h2>
+    ${pl.length ? `<section class="pricelist"><h2>More dishes & drinks</h2><p class="cat-note">Sorry, smoothies are not available yet. We apologise for the inconvenience and hope to serve them soon.</p>
       ${pl.map((d) => `<div class="pl-row"><div class="pl-info" data-open-dish="${d.id}"><b>${esc(d.name)}</b><p>${esc(d.desc)}</p>
         ${cart[d.id] ? `<input class="note-input" data-noteinput="${d.id}" placeholder="Add a note for this dish…" maxlength="300" value="${esc(cart[d.id].note)}">` : ""}</div>
         <span class="price">${money(d.priceCents)}</span>
-        ${closed ? `<span class="unavail">${RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
+        ${(closed || d.unavailable) ? `<span class="unavail">${d.unavailable ? "Sorry, not available yet" : RENOVATION_CLOSED ? "Soft Opening Soon" : "Unavailable"}</span>`
           : cart[d.id] ? `<span class="qty-row"><button type="button" data-dec="${d.id}">−</button><b>${cart[d.id].qty}</b><button type="button" data-inc="${d.id}">+</button></span>`
           : `<button class="add-btn" type="button" data-add="${d.id}" style="flex:0 0 auto">Add</button>`}
       </div>`).join("")}</section>` : ""}`;
@@ -584,7 +584,7 @@ function renderCartBar() {
 // ---------- dish detail modal (Oolio-style) ----------
 function openDish(id) {
   const d = byId[id]; if (!d) return;
-  const closed = !isOpenNow();
+  const closed = !isOpenNow() || d.unavailable;
   const hasChoices = d.choices && d.choices.length > 0;
   const picked = {}; // groupId -> option label
   const base = d.priceCents;
@@ -607,8 +607,8 @@ function openDish(id) {
       <span class="price" id="dishTotal">${base === null ? "Ask us" : money(base)}</span>
     </div>
     <p class="error" id="dishErr" hidden></p>
-    ${closed ? `<div class="warn">${RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
-    <button class="primary" type="button" id="dishAddBtn" ${closed ? "disabled" : ""}>Add to order${base === null ? "" : " · " + money(base)}</button>
+    ${closed ? `<div class="warn">${d.unavailable ? "Sorry, smoothies are not available yet. We apologise for the inconvenience and hope to serve them soon." : RENOVATION_CLOSED ? RENOVATION_MSG : `We're currently closed — check back later. Orders open ${HOURS_LABEL} daily.`}</div>` : ""}
+    <button class="primary" type="button" id="dishAddBtn" ${closed ? "disabled" : ""}>${d.unavailable ? "Sorry, not available yet" : "Add to order" + (base === null ? "" : " · " + money(base))}</button>
     <button class="ghost" type="button" id="dishCloseBtn">Close</button>
   </div></div>`;
   let qty = 1;
@@ -618,7 +618,7 @@ function openDish(id) {
     const unit = base === null ? null : base + delta;
     $("#dishTotal").textContent = unit === null ? "Ask us" : money(unit * qty);
     const btn = $("#dishAddBtn");
-    btn.textContent = "Add to order" + (unit === null ? "" : " · " + money(unit * qty));
+    btn.textContent = d.unavailable ? "Sorry, not available yet" : "Add to order" + (unit === null ? "" : " · " + money(unit * qty));
     return unit;
   };
   panelRoot.querySelectorAll(".choice-group input[type=radio]").forEach((r) => r.addEventListener("change", () => {
