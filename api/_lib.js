@@ -12,7 +12,7 @@ const MENU = [
   { id: "pho-tai-lan", name: "Hanoi Stir-Fried Beef Phở", priceCents: 2080, choices: [{ id: "greens", label: "Greens", required: false, options: [{ label: "With greens", delta: 0 }, { label: "No greens", delta: 0 }] }] },
   { id: "goi-cuon", name: "Fresh Rice Paper Rolls", priceCents: 980,
     choices: [{ id: "filling", label: "Filling", required: true, options: [{ label: "Prawn", delta: 0 }, { label: "Prawn and Pork", delta: 0 }, { label: "Tofu", delta: 0 }] }] },
-  { id: "cha-gio", name: "Crispy Net Spring Rolls", priceCents: 1180 },
+  { id: "cha-gio", name: "Meat Spring Rolls (4pcs)", priceCents: 1180 },
   { id: "net-seafood-rolls", name: "Net Seafood Rolls (6pcs)", priceCents: 1380 },
   { id: "crispy-wings", name: "Crispy Chicken Wings (6pcs)", priceCents: 1380 },
   { id: "wontons", name: "Deep Fried Wontons (6pcs)", priceCents: 1380 },
