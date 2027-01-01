@@ -11,6 +11,7 @@
 // Body: { firstName, lastName, phone, email, date: "YYYY-MM-DD",
 //         time: "HH:MM", guests: 1-12, occasion, specialRequest, smsUpdates }
 const { configured, supabase, json, readBody, cleanStr, remainingForSlot, ACTIVE_BOOKING_STATUSES } = require("./_lib");
+const { notifyNewBooking } = require("./_notify");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -91,6 +92,10 @@ module.exports = async (req, res) => {
   const code = "BK-" + String(booking.id).padStart(3, "0");
   const { error: codeErr } = await sb.from("bookings").update({ code }).eq("id", booking.id);
   if (codeErr) return json(res, 500, { error: "Could not save booking" });
+
+  // Email the shop (Van 2027-01-01). Never fail the booking if email is
+  // unconfigured or down — notifyNewBooking no-ops / swallows errors.
+  await notifyNewBooking({ code, date, time, guests, firstName, lastName, phone, email, occasion, specialRequest });
 
   json(res, 200, { ok: true, code, date, time, guests, seating });
 };

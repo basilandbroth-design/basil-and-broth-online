@@ -10,6 +10,7 @@
 // are applied server-side; the choice is stored at the front of the item note
 // so the kitchen sees it.
 const { MENU_BY_ID, configured, supabase, json, readBody, cleanStr } = require("./_lib");
+const { notifyNewOrder } = require("./_notify");
 
 function choiceDelta(dish, choices) {
   // Returns { delta, label } or throws on an invalid choice.
@@ -118,6 +119,10 @@ module.exports = async (req, res) => {
     items.map((it) => ({ ...it, order_id: order.id }))
   );
   if (itemsErr) return json(res, 500, { error: "Could not save order items" });
+
+  // Email the shop (Van 2027-01-01). Never fail the order if email is
+  // unconfigured or down — notifyNewOrder no-ops / swallows errors.
+  await notifyNewOrder({ code, name, phone, orderType, orderNote, deliveryAddress, scheduledAt, totalCents, hasAskItems, items });
 
   json(res, 200, { ok: true, code, totalCents, hasAskItems, createdAt: order.created_at, orderType, scheduledAt, deliveryAddress: orderType === "delivery" ? deliveryAddress : undefined });
 };

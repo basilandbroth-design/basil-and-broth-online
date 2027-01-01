@@ -21,7 +21,7 @@ const MENU = [
   { id: "bun-crispy-chicken", name: "Crispy Skin Chicken Vermicelli", priceCents: 1980 },
   { id: "com-chien", name: "Combination Fried Rice", priceCents: 2080,
     choices: [{ id: "style", label: "Fried rice style", required: true, options: [{ label: "Combination", delta: 0 }, { label: "Wagyu", delta: 200 }, { label: "Chicken", delta: 0 }, { label: "Seafood", delta: 200 }, { label: "Vegetarian", delta: -130 }] }, { id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
-  { id: "bo-luc-lac", name: "Wok Pepper Cubed Wagyu", priceCents: 2680 },
+  { id: "bo-luc-lac", name: "Wok Pepper Cubed Wagyu", priceCents: 2980 },
   { id: "com-suon", name: "Grilled Pork Chop Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
   { id: "com-ga-da-gion", name: "Crispy Skin Chicken with Tomato Rice", priceCents: 1980, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
   { id: "com-bo-luc-lac", name: "Wok Pepper Cubed Wagyu with Tomato Rice", priceCents: 2380, choices: [{ id: "fried-egg", label: "Fried egg", required: false, options: [{ label: "No fried egg", delta: 0 }, { label: "With fried egg", delta: 300 }] }] },
