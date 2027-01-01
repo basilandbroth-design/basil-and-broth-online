@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   // Ordering stays locked separately in place-order.js.
 
 
-  const firstName = cleanStr(body.firstName, 40);
+  const firstName = cleanStr(body.firstName, 60);
   const lastName = cleanStr(body.lastName, 40);
   const phone = cleanStr(body.phone, 24);
   const email = cleanStr(body.email, 120);
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
   const specialRequest = cleanStr(body.specialRequest, 500);
   const smsUpdates = body.smsUpdates === true;
 
-  if (!firstName) return json(res, 400, { error: "First name is required" });
+  if (!firstName) return json(res, 400, { error: "Name is required" });
   if (phone.length < 6) return json(res, 400, { error: "Phone number is required" });
   if (email && !EMAIL_RE.test(email)) return json(res, 400, { error: "Please enter a valid email, or leave it blank" });
   if (!DATE_RE.test(date) || isNaN(new Date(date + "T00:00:00").getTime())) {

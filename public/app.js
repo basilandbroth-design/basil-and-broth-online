@@ -373,8 +373,7 @@ function openBookingStep2() {
   panelRoot.innerHTML = `<div class="panel"><div class="panel-inner">
     <h2 class="serif">Add your details</h2>
     <p><b>${fmtDateShort(d.date)}</b> · <b>${fmtTime12(d.time)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b></p>
-    <label for="bkFirst">First name *</label><input id="bkFirst" maxlength="40" placeholder="e.g. Minh" autocomplete="given-name">
-    <label for="bkLast">Last name</label><input id="bkLast" maxlength="40" placeholder="e.g. Le" autocomplete="family-name">
+    <label for="bkFirst">Name / Nick Name *</label><input id="bkFirst" maxlength="60" placeholder="e.g. Minh" autocomplete="name">
     <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx" autocomplete="tel">
     <label for="bkEmail">Email (optional)</label><input id="bkEmail" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
     <label for="bkOccasion">Occasion (optional)</label>
@@ -392,10 +391,10 @@ function openBookingStep2() {
   $("#bkConfirmBtn").onclick = async () => {
     const err = $("#bkErr2");
     const firstName = $("#bkFirst").value.trim();
-    const lastName = $("#bkLast").value.trim();
+    const lastName = ""; // single Name / Nick Name field (Van 2027-01-01)
     const phone = $("#bkPhone").value.trim();
     const email = $("#bkEmail").value.trim();
-    if (!firstName) { err.textContent = "Please enter your first name."; err.hidden = false; return; }
+    if (!firstName) { err.textContent = "Please enter your name."; err.hidden = false; return; }
     if (phone.length < 6) { err.textContent = "Please enter a phone number (at least 6 digits)."; err.hidden = false; return; }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email, or leave it blank."; err.hidden = false; return; }
     try {
