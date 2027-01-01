@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101-pho-hero-script">
+<link rel="stylesheet" href="styles.css?v=20270101-carousel-smooth">
 <meta name="theme-color" content="#14301f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -82,8 +82,7 @@
     </div>
     
     <div class="plate-arc" id="plateArc" aria-label="Signature dishes"></div>
-    <p class="arc-title" id="arcTitle"></p>
-    <p class="arc-price" id="arcPrice"></p>
+    <div class="arc-meta" id="arcMeta"><p class="arc-title" id="arcTitle"></p><p class="arc-price" id="arcPrice"></p></div>
     <div class="arc-nav"><button type="button" id="arcPrev">← Prev dish</button><button type="button" id="arcNext">Next dish →</button></div>
 <figure class="hero-figure">
       <img class="hero-img" src="images/combo-goi-cuon-bun-ga.jpg" alt="Fresh rice paper rolls and grilled chicken vermicelli at Basil and Broth">
@@ -171,40 +170,59 @@
  }
  /* Continuous carousel: pos is a float in dish units, so dragging moves the
     plates with the finger and every animation is eased frame by frame. */
- var pos=0,shownIdx=-1,animId=null,dragging=false,timer=null;
+ var pos=0,shownIdx=-1,animId=null,frameId=null,dragging=false,timer=null,autoWanted=true,arcVisible=true;
+ var meta=document.getElementById('arcMeta');
+ var spacing=90,lastZ=[],lastVis=[],lastPtr=[];
  function wrapIdx(i){return ((i%N)+N)%N;}
- /* Step between plates in px, capped by the arc width so the outer plates
-    (offset +/-2) always stay fully on screen: 5 plates visible on mobile
-    360-430px and desktop alike, instead of the outer pair being pushed
-    off the edge (only 3 visible). */
- function spacingPx(){
-  var pw=imgs[0].offsetWidth||160, half=(arc.clientWidth||pw*3)/2;
-  return Math.min(pw*.62,Math.max(pw*.42,(half-pw*.36)/2));
+ /* Measure once (init/resize only) — never read layout inside a frame,
+    which was forcing reflow on every drag/animation tick. */
+ function measure(){
+  var pw=imgs[0].offsetWidth||160,half=(arc.clientWidth||pw*3)/2;
+  spacing=Math.min(pw*.62,Math.max(pw*.42,(half-pw*.36)/2));
+  arc.style.setProperty('--plate-half',(pw/2)+'px');
  }
  function render(){
   if(pos<0||pos>=N)pos=((pos%N)+N)%N;
-  var sp=spacingPx();
-  imgs.forEach(function(im,i){
-   var off=(i-N)-pos;
-   var a=Math.abs(off);
-   var x=off*sp, y=a*a*7, sc=Math.max(.45,1-a*.16);
-   im.style.transform='translateX(calc(-50% + '+x+'px)) translateY('+y+'px) scale('+sc+')';
-   im.style.opacity=a<=2.2?1:Math.max(0,1-(a-2.2)/.8);
-   im.style.zIndex=Math.round(20-a*2);
-   im.style.pointerEvents=a>2.4?'none':'auto';
-  });
-  var idx=wrapIdx(Math.round(pos));
+  for(var i=0;i<imgs.length;i++){
+   var im=imgs[i],off=(i-N)-pos,a=off<0?-off:off;
+   if(a>2.65){ /* off-stage copy: skip paint entirely */
+    if(lastVis[i]!==0){lastVis[i]=0;im.style.visibility='hidden';}
+    continue;
+   }
+   if(lastVis[i]!==1){lastVis[i]=1;im.style.visibility='visible';}
+   var sc=1-a*.16;if(sc<.45)sc=.45;
+   im.style.transform='translate3d('+(off*spacing).toFixed(2)+'px,'+(a*a*7).toFixed(2)+'px,0) scale('+sc.toFixed(3)+')';
+   im.style.opacity=a<=2.2?'1':Math.max(0,1-(a-2.2)/.8).toFixed(3);
+   var z=Math.round(20-a*2);
+   if(lastZ[i]!==z){lastZ[i]=z;im.style.zIndex=z;}
+   var ptr=a>2.4?'none':'auto';
+   if(lastPtr[i]!==ptr){lastPtr[i]=ptr;im.style.pointerEvents=ptr;}
+  }
+  /* Name/price fade out as the centre plate leaves, swap at the midpoint
+     while invisible, fade back in — one dish at a time, no flicker. */
+  var nearest=Math.round(pos),dist=Math.abs(pos-nearest);
+  var idx=wrapIdx(nearest);
   if(idx!==shownIdx){shownIdx=idx;title.textContent=dishes[idx].n;price.textContent=dishes[idx].p;}
+  var op=dist>=.5?0:Math.pow(1-dist*2,1.35);
+  meta.style.opacity=op.toFixed(3);
+  meta.style.transform='translate3d(0,'+(dist*12).toFixed(2)+'px,0)';
+ }
+ /* Coalesce pointermove bursts into one render per animation frame. */
+ function requestRender(){
+  if(frameId!==null)return;
+  frameId=requestAnimationFrame(function(){frameId=null;render();});
  }
  function animateTo(target,dur,done){
-  cancelAnimationFrame(animId);
+  cancelAnimationFrame(animId);animId=null;
   var from=pos,start=null;
+  if(Math.abs(target-from)<.001){pos=wrapIdx(Math.round(target));render();if(done)done();return;}
   function frame(t){
    if(start===null)start=t;
-   var k=Math.min(1,(t-start)/dur),e=1-Math.pow(1-k,3);
+   var k=(t-start)/dur;if(k>1)k=1;
+   var e=1-Math.pow(1-k,5); /* easeOutQuint: fast start, soft snap */
    pos=from+(target-from)*e;render();
    if(k<1){animId=requestAnimationFrame(frame);}
-   else{pos=wrapIdx(Math.round(target));render();if(done)done();}
+   else{animId=null;pos=wrapIdx(Math.round(target));render();if(done)done();}
   }
   animId=requestAnimationFrame(frame);
  }
@@ -213,17 +231,28 @@
   if(delta>N/2)delta-=N;
   return base+delta;
  }
- function restart(){clearInterval(timer);clearTimeout(timer);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){if(!dragging)animateTo(Math.round(pos)+1,900);},3500);}
- function pauseRotate(){clearInterval(timer);clearTimeout(timer);timer=setTimeout(restart,8000);}
- function go(d){animateTo(Math.round(pos)+d,550);pauseRotate();}
+ var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function scheduleAuto(delay){
+  clearTimeout(timer);
+  if(reduced.matches||!autoWanted)return;
+  timer=setTimeout(function tick(){
+   if(!dragging&&arcVisible&&!document.hidden)animateTo(Math.round(pos)+1,850);
+   timer=setTimeout(tick,3600);
+  },delay||3600);
+ }
+ function restart(){autoWanted=true;scheduleAuto(3600);}
+ function pauseRotate(){autoWanted=false;clearTimeout(timer);timer=setTimeout(restart,8000);}
+ function go(d){animateTo(Math.round(pos)+d,600);pauseRotate();}
  document.getElementById('arcNext').onclick=function(){go(1);};
  document.getElementById('arcPrev').onclick=function(){go(-1);};
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(function(en){arcVisible=en[0].isIntersecting;},{threshold:.15}).observe(arc);
+ }
+ document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(animId),animId=null;});
  /* Tap a plate -> scroll to that exact dish card in the menu to order it. */
  function scrollToDish(id){
   var card=document.querySelector('[data-open-dish="'+id+'"]');
   if(!card){
-   /* A category/tag/search filter is hiding it: reset to All + Recommended
-      and clear the search, then look again. */
    var all=document.querySelector('[data-filter="all"]');if(all)all.click();
    var rec=document.querySelector('[data-tag-filter="recommended"]');if(rec)rec.click();
    var si=document.getElementById('menuSearch');
@@ -241,15 +270,13 @@
   pauseRotate();
   var target=nearestTarget(idx);
   if(target===Math.round(pos)&&Math.abs(pos-target)<.01){scrollToDish(dishes[idx].id);return;}
-  animateTo(target,380,function(){scrollToDish(dishes[idx].id);});
+  animateTo(target,450,function(){scrollToDish(dishes[idx].id);});
  }
- /* Drag to rotate: horizontal movement past 8px is a drag (plates follow the
-    finger, release keeps a little inertia then snaps); a light tap with no
-    drag selects the dish instead. Vertical swipes still scroll the page
-    (touch-action: pan-y), which cancels the pointer. */
+ /* Drag: plates follow the finger via rAF; release keeps a little inertia
+    then snaps to the nearest dish. Vertical swipes scroll the page. */
  var drag=null;
  arc.addEventListener('pointerdown',function(e){
-  cancelAnimationFrame(animId);pauseRotate();
+  cancelAnimationFrame(animId);animId=null;pauseRotate();
   var plate=e.target.closest?e.target.closest('.plate'):null;
   drag={x0:e.clientX,y0:e.clientY,pos0:pos,moved:false,
         idx:plate?parseInt(plate.dataset.idx,10):null,
@@ -261,10 +288,11 @@
   var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
   if(!drag.moved&&Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)){drag.moved=true;dragging=true;arc.classList.add('dragging');}
   if(drag.moved){
-   var spacing=spacingPx();
-   pos=drag.pos0-dx/spacing;render();
-   drag.samples.push({x:e.clientX,t:performance.now()});
-   while(drag.samples.length>2&&performance.now()-drag.samples[0].t>120)drag.samples.shift();
+   pos=drag.pos0-dx/spacing;
+   requestRender();
+   var now=performance.now();
+   drag.samples.push({x:e.clientX,t:now});
+   while(drag.samples.length>2&&now-drag.samples[0].t>110)drag.samples.shift();
   }
  });
  function endDrag(e,cancelled){
@@ -272,18 +300,21 @@
   var d=drag;drag=null;dragging=false;arc.classList.remove('dragging');
   if(!cancelled&&!d.moved&&d.idx!==null&&Math.abs(e.clientX-d.x0)<=8&&Math.abs(e.clientY-d.y0)<=8){tapDish(d.idx);return;}
   if(d.moved){
-   var spacing=spacingPx(),vel=0,s=d.samples;
+   var vel=0,s=d.samples;
    if(s.length>1&&performance.now()-s[s.length-1].t<90){var dt=(s[s.length-1].t-s[0].t)/1000;if(dt>0)vel=-((s[s.length-1].x-s[0].x)/spacing)/dt;}
-   var target=Math.round(pos+vel*.22);
-   animateTo(target,Math.min(850,320+Math.abs(target-pos)*220));
+   if(vel>3.2)vel=3.2;if(vel<-3.2)vel=-3.2;
+   var target=Math.round(pos+vel*.2);
+   animateTo(target,Math.min(780,380+Math.abs(target-pos)*240));
   }else{
-   animateTo(Math.round(pos),300);
+   animateTo(Math.round(pos),320);
   }
  }
  arc.addEventListener('pointerup',function(e){endDrag(e,false);});
  arc.addEventListener('pointercancel',function(e){endDrag(e,true);});
- render();restart();
- window.addEventListener('resize',render);
+ measure();render();restart();
+ var resizeT=null;
+ window.addEventListener('resize',function(){clearTimeout(resizeT);resizeT=setTimeout(function(){measure();render();},120);});
+ if('ResizeObserver' in window)new ResizeObserver(function(){measure();requestRender();}).observe(arc);
  var favDishes=[
   {id:"pho-bo-dac-biet",n:"Special Beef Phở",p:"$21.80",img:"images/hero-pho-cac-loai.jpg",d:"Our richest bowl: rare beef, brisket and beef balls in aromatic broth, with herbs and rice noodles."},
   {id:"com-ga-da-gion",n:"Crispy Skin Chicken with Tomato Rice",p:"$19.80",img:"images/hero-com-ga-da-gion.jpg",d:"Crackling crispy skin chicken with fragrant tomato rice, salad and fish sauce."},
