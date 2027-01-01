@@ -529,3 +529,12 @@ header.hero .arc-nav button{color:#fffdf6;border-color:rgba(255,253,246,.7);back
 
 /* Script brand title (Van 2027-01-01, Marketing Space style) */
 header.hero h1{font-family:"Great Vibes","Dancing Script",cursive;font-weight:400;font-size:clamp(3.4rem,11vw,5.6rem);line-height:1.08;letter-spacing:.01em;padding-top:6px}
+
+/* Mobile overflow guard (Van 2027-01-01: text cut at right edge) */
+html,body{max-width:100%;overflow-x:hidden}
+header.hero,.hero-inner,.hero-title-row,.closed-banner{max-width:100%;box-sizing:border-box}
+.hero-inner{width:100%;padding-left:16px;padding-right:16px}
+header.hero h1{max-width:100%;overflow-wrap:break-word}
+header.hero .intro{max-width:min(420px,100%);padding:0 4px;overflow-wrap:break-word}
+.closed-banner{width:100%;overflow-wrap:break-word}
+@media(max-width:760px){.hero-inner{padding-left:14px;padding-right:14px}header.hero h1{font-size:clamp(2.9rem,13.5vw,4rem)}}
