@@ -14,6 +14,13 @@ const bookWidget = $("#bookWidget");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Search normalisation: "pho" must match "Phở" (strip diacritics, lowercase).
+// Australian mobile (Van 2027-01-01): 04xxxxxxxx, 10 digits. Display grouped
+// 04xx xxx xxx, send/store digits only.
+const AU_MOBILE_ERROR = "Please enter an Australian mobile number starting with 04 (10 digits, e.g. 04xx xxx xxx).";
+const auMobileDigits = (v) => String(v ?? "").replace(/ /g, "");
+const isAuMobile = (v) => /^04\d{8}$/.test(auMobileDigits(v));
+const fmtAuMobile = (v) => { const d = String(v ?? "").replace(/\D/g, "").slice(0, 10); return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 10)].filter(Boolean).join(" "); };
+const attachAuMobile = (input) => { if (input) input.addEventListener("input", () => { input.value = fmtAuMobile(input.value); }); };
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const money = (c) => c === null || c === undefined ? "Ask us" : "$" + (c / 100).toFixed(2);
 const fmtClock = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
@@ -374,7 +381,7 @@ function openBookingStep2() {
     <h2 class="serif">Add your details</h2>
     <p><b>${fmtDateShort(d.date)}</b> · <b>${fmtTime12(d.time)}</b> · <b>${d.guests} guest${d.guests > 1 ? "s" : ""}</b></p>
     <label for="bkFirst">Name / Nick Name *</label><input id="bkFirst" maxlength="60" placeholder="e.g. Minh" autocomplete="name">
-    <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx" autocomplete="tel">
+    <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" inputmode="tel" maxlength="12" pattern="04[0-9]{2} [0-9]{3} [0-9]{3}" placeholder="04xx xxx xxx" autocomplete="tel-national">
     <label for="bkEmail">Email (optional)</label><input id="bkEmail" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
     <label for="bkOccasion">Occasion (optional)</label>
     <select id="bkOccasion">${OCCASIONS.map((o) => `<option value="${o === "None" ? "" : esc(o)}">${esc(o)}</option>`).join("")}</select>
@@ -387,15 +394,16 @@ function openBookingStep2() {
     <button class="primary" type="button" id="bkConfirmBtn">Confirm booking</button>
     <button class="ghost" type="button" id="bkBackBtn">← Back</button>
   </div></div>`;
+  attachAuMobile($("#bkPhone"));
   $("#bkBackBtn").onclick = openBookingStep1;
   $("#bkConfirmBtn").onclick = async () => {
     const err = $("#bkErr2");
     const firstName = $("#bkFirst").value.trim();
     const lastName = ""; // single Name / Nick Name field (Van 2027-01-01)
-    const phone = $("#bkPhone").value.trim();
+    const phone = auMobileDigits($("#bkPhone").value);
     const email = $("#bkEmail").value.trim();
     if (!firstName) { err.textContent = "Please enter your name."; err.hidden = false; return; }
-    if (phone.length < 6) { err.textContent = "Please enter a phone number (at least 6 digits)."; err.hidden = false; return; }
+    if (!isAuMobile(phone)) { err.textContent = AU_MOBILE_ERROR; err.hidden = false; $("#bkPhone").focus(); return; }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email, or leave it blank."; err.hidden = false; return; }
     try {
       const res = await api("/api/place-booking", { method: "POST", body: JSON.stringify({
@@ -667,7 +675,7 @@ function openCart() {
     <h2 class="serif">Your order</h2>${lines}
     <p class="cat-note">${esc(schedSummary())}</p>
     <label for="custName">Name *</label><input id="custName" maxlength="80" placeholder="e.g. Minh">
-    <label for="custPhone">Phone number *</label><input id="custPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx">
+    <label for="custPhone">Phone number *</label><input id="custPhone" type="tel" inputmode="tel" maxlength="12" pattern="04[0-9]{2} [0-9]{3} [0-9]{3}" placeholder="04xx xxx xxx" autocomplete="tel-national">
     <label>Order type</label><div class="seg"><button type="button" id="typeTakeaway">Pickup</button><button type="button" id="typeDinein">Dine-in</button><button type="button" id="typeDelivery">Delivery</button></div>
     <div id="addressWrap" hidden><label for="custAddress">Delivery address *</label><input id="custAddress" maxlength="200" placeholder="Street, suburb, postcode" autocomplete="street-address"></div>
     <label for="orderNote">Notes for the kitchen</label><textarea id="orderNote" rows="2" maxlength="500" placeholder="Less spicy, no onion, extra herbs…"></textarea>
@@ -692,15 +700,17 @@ function openCart() {
   $("#typeDelivery").onclick = () => { orderType = "delivery"; syncType(); };
   syncType();
   if (prev.name) $("#custName").value = prev.name;
-  if (prev.phone) $("#custPhone").value = prev.phone;
+  attachAuMobile($("#custPhone"));
+  if (prev.phone) $("#custPhone").value = fmtAuMobile(prev.phone);
   if (prev.address) $("#custAddress").value = prev.address;
   if (prev.note) $("#orderNote").value = prev.note;
   $("#closeCartBtn").onclick = () => { panelRoot.innerHTML = ""; };
   $("#placeBtn").onclick = async () => {
     const err = $("#cartErr");
-    const name = $("#custName").value.trim(), phone = $("#custPhone").value.trim();
+    const name = $("#custName").value.trim(), phone = auMobileDigits($("#custPhone").value);
     const address = $("#custAddress") ? $("#custAddress").value.trim() : "";
-    if (!name || phone.length < 6) { err.textContent = "Please enter your name and a phone number (at least 6 digits)."; err.hidden = false; return; }
+    if (!name) { err.textContent = "Please enter your name."; err.hidden = false; return; }
+    if (!isAuMobile(phone)) { err.textContent = AU_MOBILE_ERROR; err.hidden = false; $("#custPhone").focus(); return; }
     if (orderType === "delivery" && !address) { err.textContent = "Please enter a delivery address."; err.hidden = false; return; }
     const scheduledAt = orderType === "dine-in" || whenMode === "asap" ? null : new Date(schedDate + "T" + schedTime + ":00").toISOString();
     const items = Object.values(cart).map((c) => ({ dishId: c.dishId, qty: c.qty, note: c.note || "", choices: c.choices || [] }));

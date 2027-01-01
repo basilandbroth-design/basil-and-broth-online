@@ -9,7 +9,7 @@
 // Choice options are validated against the server menu and their price deltas
 // are applied server-side; the choice is stored at the front of the item note
 // so the kitchen sees it.
-const { MENU_BY_ID, configured, supabase, json, readBody, cleanStr } = require("./_lib");
+const { MENU_BY_ID, configured, supabase, json, readBody, cleanStr, normalizeAuMobile, AU_MOBILE_ERROR } = require("./_lib");
 const { notifyNewOrder } = require("./_notify");
 
 function choiceDelta(dish, choices) {
@@ -39,12 +39,13 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Invalid JSON" });
+  const phone = normalizeAuMobile(body.phone);
+  if (!phone) return json(res, 400, { error: AU_MOBILE_ERROR });
   // Van 2026-12-25: Soft Opening Soon, locked until Van says open.
   if (true) return json(res, 503, { error: "Soft Opening 6–8 January 2027 — 30% OFF! Online ordering isn't open just yet." });
 
 
   const name = cleanStr(body.name, 80);
-  const phone = cleanStr(body.phone, 24);
   const orderType = ["takeaway", "dine-in", "delivery"].includes(body.orderType) ? body.orderType : "takeaway";
   const orderNote = cleanStr(body.orderNote, 500);
   const deliveryAddress = cleanStr(body.deliveryAddress, 200);
@@ -56,7 +57,6 @@ module.exports = async (req, res) => {
     scheduledAt = t.toISOString();
   }
   if (!name) return json(res, 400, { error: "Name is required" });
-  if (phone.length < 6) return json(res, 400, { error: "Phone number is required" });
   if (orderType === "delivery" && !deliveryAddress) {
     return json(res, 400, { error: "Delivery address is required" });
   }

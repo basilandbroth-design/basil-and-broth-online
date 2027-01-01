@@ -179,6 +179,16 @@ function cleanStr(v, max) {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
+// Australian mobile only (Van 2027-01-01): exactly 10 digits starting 04,
+// e.g. 04xx xxx xxx. Spaces are stripped; anything else is rejected.
+// Returns the 10-digit string to store, or "" if invalid.
+function normalizeAuMobile(v) {
+  if (typeof v !== "string") return "";
+  const digits = v.replace(/ /g, "");
+  return /^04\d{8}$/.test(digits) ? digits : "";
+}
+const AU_MOBILE_ERROR = "Please enter an Australian mobile number starting with 04 (10 digits, e.g. 04xx xxx xxx).";
+
 // --- Shop PIN + session tokens (stateless HMAC, 12h) ---
 function pinHash(pin) {
   return crypto.createHash("sha256").update(String(pin) + "::" + (process.env.SHOP_SESSION_SECRET || "change-me")).digest("hex");
@@ -223,4 +233,4 @@ function bearerToken(req) {
   return h.startsWith("Bearer ") ? h.slice(7) : "";
 }
 
-module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, SEAT_CAPACITY, BOOKING_CAPACITY, SEATING_MINUTES, ACTIVE_BOOKING_STATUSES, BOOKING_SLOTS, occupancyAt, remainingForSlot, totalRemainingForSlot, configured, supabase, json, readBody, cleanStr, pinHash, checkPin, issueToken, verifyToken, bearerToken };
+module.exports = { MENU, MENU_BY_ID, STATUSES, ALLOWED_MOVES, BOOKING_STATUSES, ALLOWED_BOOKING_MOVES, SEAT_CAPACITY, BOOKING_CAPACITY, SEATING_MINUTES, ACTIVE_BOOKING_STATUSES, BOOKING_SLOTS, occupancyAt, remainingForSlot, totalRemainingForSlot, configured, supabase, json, readBody, cleanStr, normalizeAuMobile, AU_MOBILE_ERROR, pinHash, checkPin, issueToken, verifyToken, bearerToken };

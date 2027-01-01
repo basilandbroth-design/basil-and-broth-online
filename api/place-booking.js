@@ -10,7 +10,7 @@
 // our team will call to confirm, and the Front board flags them.
 // Body: { firstName, lastName, phone, email, date: "YYYY-MM-DD",
 //         time: "HH:MM", guests: 1-12, occasion, specialRequest, smsUpdates }
-const { configured, supabase, json, readBody, cleanStr, remainingForSlot, ACTIVE_BOOKING_STATUSES } = require("./_lib");
+const { configured, supabase, json, readBody, cleanStr, normalizeAuMobile, AU_MOBILE_ERROR, remainingForSlot, ACTIVE_BOOKING_STATUSES } = require("./_lib");
 const { notifyNewBooking } = require("./_notify");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
 
   const firstName = cleanStr(body.firstName, 60);
   const lastName = cleanStr(body.lastName, 40);
-  const phone = cleanStr(body.phone, 24);
+  const phone = normalizeAuMobile(body.phone);
   const email = cleanStr(body.email, 120);
   const date = cleanStr(body.date, 10);
   const time = cleanStr(body.time, 5);
@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
   const smsUpdates = body.smsUpdates === true;
 
   if (!firstName) return json(res, 400, { error: "Name is required" });
-  if (phone.length < 6) return json(res, 400, { error: "Phone number is required" });
+  if (!phone) return json(res, 400, { error: AU_MOBILE_ERROR });
   if (email && !EMAIL_RE.test(email)) return json(res, 400, { error: "Please enter a valid email, or leave it blank" });
   if (!DATE_RE.test(date) || isNaN(new Date(date + "T00:00:00").getTime())) {
     return json(res, 400, { error: "A valid date is required" });
