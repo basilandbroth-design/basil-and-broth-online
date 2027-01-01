@@ -552,8 +552,30 @@ header.hero .intro strong{font-weight:850;color:#fff}
 header.hero .intro strong{font-weight:900;color:#ffd873;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.9)}
 
 /* Premium soft-opening banner (Van 2027-01-01: elegant, less flyer-like) */
-header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{width:min(560px,100%);margin:14px auto 0;padding:10px 22px 11px;border:1px solid rgba(217,164,65,.72);border-radius:999px;background:#102a1c;color:#f3d48a;box-shadow:0 4px 14px rgba(0,0,0,.28);text-align:center;line-height:1.25}
-.premium-banner-kicker{display:block;font-size:.68rem;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:#d9a441}
-.premium-banner strong{display:block;text-wrap:balance;margin-top:2px;font-family:"Playfair Display",Georgia,serif;font-size:1.08rem;font-weight:600;letter-spacing:.04em;color:#fff3d6}
-.premium-banner-address{display:block;margin-top:2px;font-size:.75rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,212,138,.82)}
-@media(max-width:760px){.closed-banner.premium-banner{padding:9px 14px 10px;border-radius:26px}.premium-banner strong{font-size:1rem}.premium-banner-address{font-size:.64rem;letter-spacing:.09em}}
+header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{width:min(580px,100%);margin:14px auto 0;padding:14px 26px 15px;border:1px solid rgba(217,164,65,.72);border-radius:999px;background:#102a1c;color:#f3d48a;box-shadow:0 4px 14px rgba(0,0,0,.28);text-align:center;line-height:1.25}
+.premium-banner-kicker{display:block;white-space:nowrap;font-size:.85rem;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#d9a441}
+.premium-banner strong{display:block;white-space:nowrap;margin-top:4px;font-family:"Playfair Display",Georgia,serif;font-size:1.4rem;font-weight:600;letter-spacing:.03em;color:#fff3d6}
+.premium-banner-address{display:block;white-space:nowrap;margin-top:4px;font-size:.88rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,212,138,.82)}
+@media(max-width:760px){.closed-banner.premium-banner{padding:12px 10px 13px;border-radius:32px}.premium-banner-kicker{font-size:.82rem;letter-spacing:.3em}.premium-banner strong{font-size:1.35rem;letter-spacing:.015em}.premium-banner-address{font-size:.8rem;letter-spacing:.08em}}
+
+/* Hero pho bleed, FIXED layer (Van 2027-01-01: bg jumped on carousel rotation).
+   Verified cause: at 390px the hero grows 808px -> 845px when a long dish name
+   wraps to 2 lines, and the old `auto 54%` image + %-gradient stops scaled with
+   hero height (image 436px -> 457px tall), so the bowl visibly jumped. It was
+   not overflow/max-size: scrollWidth was 390 and rendered size < natural 1146x717.
+   Fix: photo + gradient live on a ::before layer with FIXED pixel height/size and
+   px gradient stops, anchored to the hero top. Hero height changes (dish name,
+   banner) can no longer move or rescale the photo. Carousel logic untouched. */
+header.hero{position:relative;background:#14301f}
+header.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:700px;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,48,31,.42) 0,rgba(20,48,31,.2) 123px,rgba(20,48,31,.1) 263px,rgba(20,48,31,.5) 439px,rgba(20,48,31,.9) 579px,#14301f 685px,#14301f 700px),url("images/hero-pho-marketing-bg-20270101.jpg") center -3px/max(100vw,1440px) auto no-repeat}
+.hero-inner{position:relative;z-index:1}
+@media(max-width:760px){header.hero::before{height:470px;background:linear-gradient(180deg,rgba(20,48,31,.45) 0,rgba(20,48,31,.22) 113px,rgba(20,48,31,.12) 226px,rgba(20,48,31,.4) 323px,rgba(20,48,31,.82) 388px,#14301f 436px,#14301f 470px),url("images/hero-pho-marketing-bg-20270101.jpg") center top/auto 436px no-repeat}}
+
+/* Title contrast over the pho photo (Van 2027-01-01): soft dark scrim behind the
+   eyebrow/title zone only (radial, fades out on every edge so the photo stays
+   bright around it), brighter gold 'and' + eyebrow, stronger text-shadows. */
+.hero-title-row>div:first-child{position:relative;isolation:isolate}
+.hero-title-row>div:first-child::before{content:"";position:absolute;inset:-22px -36px -20px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 62% 54% at 50% 50%,rgba(8,24,15,.62) 0%,rgba(8,24,15,.4) 58%,rgba(8,24,15,0) 84%)}
+header.hero h1 .gold{color:#f5c65d;text-shadow:0 1px 3px rgba(0,0,0,1),0 3px 12px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.78)}
+header.hero .eyebrow{color:#ffe9b0;text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.96),0 0 18px rgba(0,0,0,.88)}
+@media(min-width:761px){.hero-title-row>div:first-child::before{inset:-18px -24px -14px}}
