@@ -514,7 +514,7 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
 [data-theme="dark"] .order-options span{color:#d8dec9}
 
 /* Hero pho background (Van 2027-01-01: banner ugly, use Marketing Space pho) */
-header.hero{background:linear-gradient(180deg,rgba(20,48,31,.78) 0%,rgba(20,48,31,.58) 42%,rgba(20,48,31,.86) 100%),url("images/hero-pho-marketing-bg-20270101.jpg") center 46%/175% auto no-repeat;background-color:#14301f;color:#fffdf6}
+header.hero{background:linear-gradient(180deg,rgba(20,48,31,.72) 0%,rgba(20,48,31,.38) 38%,rgba(20,48,31,.84) 100%),url("images/hero-pho-marketing-bg-20270101.jpg") center 30%/contain no-repeat;background-color:#14301f;color:#fffdf6}
 header.hero h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
 header.hero .eyebrow{color:#f3d48a;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 header.hero .intro{color:#f1ead6;text-shadow:0 1px 10px rgba(0,0,0,.65)}
@@ -525,7 +525,7 @@ header.hero .cta-outline{color:#fff;border-color:rgba(255,253,246,.85);backgroun
 header.hero .arc-title{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65)}
 header.hero .arc-price{color:#f3d48a;text-shadow:0 1px 10px rgba(0,0,0,.65)}
 header.hero .arc-nav button{color:#fffdf6;border-color:rgba(255,253,246,.7);background:rgba(20,48,31,.4)}
-@media(min-width:761px){header.hero{background-size:cover;background-position:center 42%}}
+@media(min-width:761px){header.hero{background-size:contain;background-position:center 38%}}
 
 /* Script brand title (Van 2027-01-01, Marketing Space style) */
 header.hero h1{font-family:"Great Vibes","Dancing Script",cursive;font-weight:400;font-size:clamp(3.4rem,11vw,5.6rem);line-height:1.08;letter-spacing:.01em;padding-top:6px}
