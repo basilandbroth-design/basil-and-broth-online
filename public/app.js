@@ -65,7 +65,7 @@ const BOOKING_SLOTS = (() => {
 const OCCASIONS = ["None", "Birthday", "Anniversary", "Business meal", "Date night", "Celebration", "Other"];
 
 const RENOVATION_CLOSED = true; // Van 2026-12-25: Soft Opening Soon, orders/bookings locked until Van says open
-const RENOVATION_MSG = "Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience. We can't wait to welcome you back!";
+const RENOVATION_MSG = "Soft Opening 6–8 January 2027 — 30% OFF! Online ordering and bookings aren't open just yet — we can't wait to welcome you in store.";
 function isOpenNow(now) {
   const d = now || new Date();
   if (RENOVATION_CLOSED) return false;

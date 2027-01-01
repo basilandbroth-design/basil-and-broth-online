@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Invalid JSON" });
   // Van 2026-12-25: Soft Opening Soon, locked until Van says open.
-  if (true) return json(res, 503, { error: "Soft Opening Soon! We sincerely apologise for the delay and thank you for your patience!" });
+  if (true) return json(res, 503, { error: "Soft Opening 6–8 January 2027 — 30% OFF! Online bookings aren't open just yet." });
 
 
   const firstName = cleanStr(body.firstName, 40);
