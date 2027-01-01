@@ -65,7 +65,7 @@ const BOOKING_SLOTS = (() => {
 const OCCASIONS = ["None", "Birthday", "Anniversary", "Business meal", "Date night", "Celebration", "Other"];
 
 const RENOVATION_CLOSED = true; // Van 2026-12-25: Soft Opening Soon, orders/bookings locked until Van says open
-const RENOVATION_MSG = "Soft Opening 6–8 January 2027 — 30% OFF! Online ordering and bookings aren't open just yet — we can't wait to welcome you in store.";
+const RENOVATION_MSG = "Soft Opening 6–8 January 2027 — 30% OFF! Book a table for 6 January onwards. Online ordering isn't open just yet — we can't wait to welcome you in store.";
 function isOpenNow(now) {
   const d = now || new Date();
   if (RENOVATION_CLOSED) return false;
@@ -104,7 +104,7 @@ let whenMode = "asap"; // asap | scheduled
 let schedDate = todayStr();
 let schedTime = nextSlotToday();
 // Booking draft (shared between the homepage widget and the booking panel).
-let bookingDraft = { date: todayStr(), time: "19:00", guests: 2, seating: "standard" };
+let bookingDraft = { date: todayStr() < "2027-01-06" ? "2027-01-06" : todayStr(), time: "19:00", guests: 2, seating: "standard" };
 let bookingOpen = false; // Viet Soul-style: booking form opens from Book now
 let orderControlsOpen = false; // order choices open from Order now
 let lastMenuTap = null; // tapped menu control + viewport top, for scroll restore
@@ -296,9 +296,9 @@ function renderBookingWidget() {
   bookWidget.innerHTML = `
     <section class="book-widget" id="bookWidgetCard">
       <h2 class="serif">Book a table</h2>
-      <p class="book-sub">Open 7 days · Instant confirmation — no card, no sign-in</p>
+      <p class="book-sub">Soft Opening 6–8 January — 30% OFF · Bookings open from 6 January · No card, no sign-in</p>
       <div class="book-fields">
-        <label>Date<input type="date" id="bkDate" min="${todayStr()}" value="${esc(bookingDraft.date)}"></label>
+        <label>Date<input type="date" id="bkDate" min="${todayStr() < "2027-01-06" ? "2027-01-06" : todayStr()}" value="${esc(bookingDraft.date)}"></label>
         <label>Time<select id="bkTime">${BOOKING_SLOTS.map((s) => timeOption(s, s === bookingDraft.time)).join("")}</select></label>
         <label>Guests<select id="bkGuests">${guestOpts}</select></label>
         <button class="cta-gold" type="button" id="findTableBtn">Find a table</button>
@@ -316,6 +316,10 @@ function renderBookingWidget() {
     bookingDraft.guests = g === "13plus" ? "13plus" : Number(g);
     if (bookingDraft.guests === "13plus") {
       err.textContent = `For parties of 13 or more, please call us on ${SHOP_PHONE} and we will arrange your table.`;
+      err.hidden = false; return;
+    }
+    if (bookingDraft.date < "2027-01-06") {
+      err.textContent = "Bookings open from our Soft Opening on 6 January 2027 — please pick 6 January or later.";
       err.hidden = false; return;
     }
     err.hidden = true;
@@ -372,7 +376,7 @@ function openBookingStep2() {
     <label for="bkFirst">First name *</label><input id="bkFirst" maxlength="40" placeholder="e.g. Minh" autocomplete="given-name">
     <label for="bkLast">Last name</label><input id="bkLast" maxlength="40" placeholder="e.g. Le" autocomplete="family-name">
     <label for="bkPhone">Phone *</label><input id="bkPhone" type="tel" maxlength="24" placeholder="04xx xxx xxx" autocomplete="tel">
-    <label for="bkEmail">Email *</label><input id="bkEmail" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
+    <label for="bkEmail">Email (optional)</label><input id="bkEmail" type="email" maxlength="120" placeholder="you@example.com" autocomplete="email">
     <label for="bkOccasion">Occasion (optional)</label>
     <select id="bkOccasion">${OCCASIONS.map((o) => `<option value="${o === "None" ? "" : esc(o)}">${esc(o)}</option>`).join("")}</select>
     <label for="bkRequest">Special request (optional)</label>
@@ -393,7 +397,7 @@ function openBookingStep2() {
     const email = $("#bkEmail").value.trim();
     if (!firstName) { err.textContent = "Please enter your first name."; err.hidden = false; return; }
     if (phone.length < 6) { err.textContent = "Please enter a phone number (at least 6 digits)."; err.hidden = false; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email."; err.hidden = false; return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email, or leave it blank."; err.hidden = false; return; }
     try {
       const res = await api("/api/place-booking", { method: "POST", body: JSON.stringify({
         firstName, lastName, phone, email,

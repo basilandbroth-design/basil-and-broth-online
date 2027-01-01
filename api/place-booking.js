@@ -21,8 +21,8 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   const body = await readBody(req);
   if (body === null) return json(res, 400, { error: "Invalid JSON" });
-  // Van 2026-12-25: Soft Opening Soon, locked until Van says open.
-  if (true) return json(res, 503, { error: "Soft Opening 6–8 January 2027 — 30% OFF! Online bookings aren't open just yet." });
+  // Van 2027-01-01: bookings open for dates from soft opening 2027-01-06.
+  // Ordering stays locked separately in place-order.js.
 
 
   const firstName = cleanStr(body.firstName, 40);
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
 
   if (!firstName) return json(res, 400, { error: "First name is required" });
   if (phone.length < 6) return json(res, 400, { error: "Phone number is required" });
-  if (!EMAIL_RE.test(email)) return json(res, 400, { error: "A valid email is required" });
+  if (email && !EMAIL_RE.test(email)) return json(res, 400, { error: "Please enter a valid email, or leave it blank" });
   if (!DATE_RE.test(date) || isNaN(new Date(date + "T00:00:00").getTime())) {
     return json(res, 400, { error: "A valid date is required" });
   }
@@ -57,6 +57,7 @@ module.exports = async (req, res) => {
   // No bookings in the past.
   const today = new Date();
   const todayStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  if (date < "2027-01-06") return json(res, 400, { error: "Bookings open from our Soft Opening on 6 January 2027 — please pick 6 January or later." });
   if (date < todayStr) return json(res, 400, { error: "Booking date cannot be in the past" });
   if (date === todayStr && mins <= today.getHours() * 60 + today.getMinutes()) {
     return json(res, 400, { error: "That time has already passed today" });
