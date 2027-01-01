@@ -529,15 +529,3 @@ header.hero .arc-nav button{color:#fffdf6;border-color:rgba(255,253,246,.7);back
 
 /* Script brand title (Van 2027-01-01, Marketing Space style) */
 header.hero h1{font-family:"Great Vibes","Dancing Script",cursive;font-weight:400;font-size:clamp(3.4rem,11vw,5.6rem);line-height:1.08;letter-spacing:.01em;padding-top:6px}
-
-/* Carousel smoothness (Van 2027-01-01: rotation not smooth, text flicker) */
-.plate-arc{contain:layout paint;transform:translateZ(0)}
-.plate{margin-left:calc(var(--plate-half,115px)*-1);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:auto}
-.plate-arc.dragging .plate{will-change:transform}
-.arc-meta{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;will-change:opacity,transform}
-.arc-title{line-height:1.15;margin:2px 0 0}
-.arc-price{margin:4px 0 0}
-@media(max-width:760px){
- .plate{box-shadow:0 10px 24px rgba(60,31,13,.25)}
- .arc-meta{min-height:88px}
-}
