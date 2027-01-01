@@ -666,11 +666,60 @@ header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{backgrou
 
 /* Dark toggle in footer (Van 2027-01-01 15:53: "Bỏ cái dark xuống cuối
    trang đi"). In normal flow under "Staff only", never fixed, so it cannot
-   cover the bottom Book/Order/Call bar (body padding-bottom:86px on mobile
-   keeps the whole footer clear of it) or the Staff only link. Compact pill,
-   44px tap height, colours follow the theme via --text. The empty .hero-top
-   keeps its 32px so the hero banner/title do not shift over the photo. */
-.hero-top{min-height:32px}
+   cover the bottom Book/Order/Call bar or the Staff only link. Compact
+   pill, 44px tap height, colours follow the theme via --text. */
 .footer-theme{margin-top:14px}
 .footer-theme-btn{min-height:44px;padding:10px 16px;color:var(--text);border-color:rgba(89,99,76,.55);background:transparent}
 .footer-theme-btn:focus-visible{outline:3px solid #59634c;outline-offset:2px}
+
+/* First-viewport hero (Van 2027-01-01 15:59): remove the 32px spacer left
+   where Dark used to sit, pull banner/title/description/plate arc up, bring
+   the dish name + price closer to the plates and shrink the bottom
+   Book/Order/Call bar a little, so on a 390px phone - even at 700px tall -
+   the dish name and price are fully visible without scrolling, above the
+   bottom bar. Locked items unchanged: full-table photo with no overlay/
+   scrim (only the existing alpha fade), sage #59634C banner with large
+   type, gold no-frame "premium cuts", carousel logic/speed/snap and
+   touch-action:pan-y (vertical swipe scrolls, horizontal drag rotates,
+   tap centres + scrolls to the dish).
+   Desktop: only the spacer goes and the arc box loses its dead sage under
+   the plates (plate height + 44px instead of a fixed 320px); the photo
+   height follows the content up by the same 32px. */
+header.hero::before{--hero-photo-h:clamp(368px,30vw,408px)}
+.plate-arc{height:calc(clamp(170px,24vw,230px) + 44px)}
+.arc-title{line-height:1.25}
+.arc-price{margin:2px 0 10px;line-height:1.35}
+.arc-nav{padding-bottom:20px}
+@media(max-width:760px){
+ /* Tighter hero rhythm (4-point tiers, proximity grouping): banner/title/
+    description/buttons stay one group over the photo, the gold divider
+    still separates description from the carousel. */
+ .hero-inner{padding-top:12px}
+ header.hero .closed-banner.premium-banner{margin-top:2px;padding:10px 10px 11px}
+ .hero-title-row{padding-top:6px;gap:8px}
+ header.hero .eyebrow{margin-top:4px}
+ header.hero .intro{line-height:1.5}
+ .hero-cta{padding-top:10px}
+ header.hero .hero-cta{padding-bottom:16px;margin-bottom:16px}
+ /* Photo follows the pulled-up content: shorter fixed height, cover-crop
+    (round bowl, no stretch) centred on the table scene so the chopsticks
+    and cloth stay in frame; the alpha fade settles into sage behind the
+    top of the plate arc. */
+ header.hero::before{--hero-photo-h:clamp(420px,110vw,436px);background:url("images/hero-pho-full-table-vertical-20270101.jpg") center 56%/cover no-repeat}
+ /* Plates keep their size; the arc box is plate + 28px, so the name sits
+    ~33px under the centre plate instead of ~66px of empty sage. */
+ .plate-arc{height:calc(min(118px,32vw) + 28px)}
+ /* Fixed two-line name zone: a long name wrapping to 2 lines cannot push
+    the price down or make the background jump while rotating; a one-line
+    name is centred in the same zone, price position never moves. */
+ .arc-title{font-size:1.3125rem;min-height:2.5em;display:flex;align-items:center;justify-content:center;margin-top:0}
+ /* Price-to-nav gap also keeps the Prev/Next row from peeking as a sliver
+    behind the bottom bar on a 700px-tall first viewport. */
+ .arc-price{margin-bottom:18px}
+ /* Bottom bar smaller/lower (Van): 44px tap targets kept, bar 79px -> 60px
+    so the dish name + price clear it in the first viewport. */
+ body{padding-bottom:68px}
+ .sticky-actions{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+ .sticky-actions button,.sticky-actions a{min-height:44px;font-size:.95rem}
+ .cart-bar{bottom:68px}
+}
