@@ -545,9 +545,17 @@ header.hero .eyebrow{font-weight:800;color:#ffe3a3;text-shadow:0 1px 3px rgba(0,
 header.hero .intro{font-weight:650;color:#fffdf6;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.85)}
 header.hero .intro strong{font-weight:850;color:#fff}
 
-/* Carousel touch lock (Van 2027-01-01: touching plates scrolls page) */
-.plate-arc{touch-action:none;overscroll-behavior:contain}
-.plate-arc img{touch-action:none;-webkit-user-drag:none;user-select:none}
+/* Carousel touch (Van 2027-01-01 15:53: "Dưới dĩa xoay bị khoá cứng rồi",
+   "Không vuốt lên đc"). The earlier touch-action:none locked vertical
+   scrolling over the plates and the sage area under them. pan-y hands
+   vertical swipes back to the browser (page scrolls, pointercancel ends
+   the drag cleanly) while horizontal drags still arrive as pointer events,
+   so plate rotation/tap logic in index.html is untouched. Both the arc and
+   the plate images need it: the browser intersects touch-action from the
+   touched element up to the scroller. No overscroll-behavior:contain, so
+   nothing traps scroll chaining either. */
+.plate-arc{touch-action:pan-y}
+.plate-arc img{touch-action:pan-y;-webkit-user-drag:none;user-select:none}
 
 /* Premium cuts gold only, no frame (Van correction 2027-01-01) */
 header.hero .intro strong{font-weight:900;color:#ffd873;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.9)}
@@ -655,3 +663,14 @@ header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{backgrou
 .legend-box,.legend-dot,.legend-spicy{background:#59634c;color:#fffdf6;border-color:#59634c}
 .visit{background:#59634c}
 .visit a{color:#ffe9b0}
+
+/* Dark toggle in footer (Van 2027-01-01 15:53: "Bỏ cái dark xuống cuối
+   trang đi"). In normal flow under "Staff only", never fixed, so it cannot
+   cover the bottom Book/Order/Call bar (body padding-bottom:86px on mobile
+   keeps the whole footer clear of it) or the Staff only link. Compact pill,
+   44px tap height, colours follow the theme via --text. The empty .hero-top
+   keeps its 32px so the hero banner/title do not shift over the photo. */
+.hero-top{min-height:32px}
+.footer-theme{margin-top:14px}
+.footer-theme-btn{min-height:44px;padding:10px 16px;color:var(--text);border-color:rgba(89,99,76,.55);background:transparent}
+.footer-theme-btn:focus-visible{outline:3px solid #59634c;outline-offset:2px}

@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20270101-sticky-legend-sage1">
+<link rel="stylesheet" href="styles.css?v=20270101-dark-footer-pany1">
 <meta name="theme-color" content="#59634c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,9 +65,10 @@
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <div class="hero-top">
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙 Dark</button>
-    </div>
+    <!-- Dark toggle moved to the footer (Van 2027-01-01 15:53). The empty
+         .hero-top row stays as a 32px spacer so the banner/title keep their
+         measured position over the full-table hero photo. -->
+    <div class="hero-top" aria-hidden="true"></div>
     <div class="closed-banner premium-banner" role="status"><span class="premium-banner-kicker">Soft Opening</span><strong>6–8 January 2027 <span aria-hidden="true">·</span> 30% Off</strong><span class="premium-banner-address">94B Longueville Road, Lane Cove</span></div>
     <div class="hero-title-row">
       <div>
@@ -134,6 +135,7 @@
 <footer>
   Basil and Broth — Vietnamese Cuisine · <a href="menu.html">Menu</a><br>
   <a href="#shop">Staff only · Shop sign-in</a>
+  <div class="footer-theme"><button class="theme-btn footer-theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙 Dark</button></div>
 </footer>
 <nav class="sticky-actions" id="stickyActions" aria-label="Quick actions">
   <button type="button" id="stickyBookBtn">Book now</button>
