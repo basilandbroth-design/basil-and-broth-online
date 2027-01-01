@@ -526,3 +526,6 @@ header.hero .arc-title{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65)}
 header.hero .arc-price{color:#f3d48a;text-shadow:0 1px 10px rgba(0,0,0,.65)}
 header.hero .arc-nav button{color:#fffdf6;border-color:rgba(255,253,246,.7);background:rgba(20,48,31,.4)}
 @media(min-width:761px){header.hero{background-size:cover;background-position:center 42%}}
+
+/* Script brand title (Van 2027-01-01, Marketing Space style) */
+header.hero h1{font-family:"Great Vibes","Dancing Script",cursive;font-weight:400;font-size:clamp(3.4rem,11vw,5.6rem);line-height:1.08;letter-spacing:.01em;padding-top:6px}
