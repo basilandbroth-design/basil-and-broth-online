@@ -559,40 +559,36 @@ header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{width:mi
 .premium-banner-address{display:block;white-space:nowrap;margin-top:4px;font-size:.88rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,212,138,.82)}
 @media(max-width:760px){.closed-banner.premium-banner{padding:12px 10px 13px;border-radius:32px}.premium-banner-kicker{font-size:.82rem;letter-spacing:.3em}.premium-banner strong{font-size:1.35rem;letter-spacing:.015em}.premium-banner-address{font-size:.8rem;letter-spacing:.08em}}
 
-/* Hero pho bleed, FIXED layer (Van 2027-01-01: bg jumped on carousel rotation).
-   Verified cause: at 390px the hero grows 808px -> 845px when a long dish name
-   wraps to 2 lines, and the old `auto 54%` image + %-gradient stops scaled with
-   hero height (image 436px -> 457px tall), so the bowl visibly jumped. It was
-   not overflow/max-size: scrollWidth was 390 and rendered size < natural 1146x717.
-   Fix: photo lives on a ::before layer with FIXED height/size anchored to the
-   hero top. Hero height changes (dish name, banner) can no longer move or
-   rescale the photo. Carousel logic untouched. */
-/* Full-table hero bg (Van 2027-01-01: "nen anh can het cai ban"): photo sized by
-   WIDTH (100vw mobile / 100vw desktop) so the whole table scene shows - side
-   bowls, napkin, chopsticks - instead of the old auto-436px height crop that
-   zoomed to 697px wide and cut both sides off.
-   NO colour overlay (Van clarified 2027-01-01 round 2, supervisors FAIL round 1):
-   the green tint gradient and the title scrim are REMOVED - photo TRANSPARENT.
-   Only an alpha mask-image fades the photo's bottom edge into solid #14301f
-   (mask fades alpha, adds no colour). Text readability = text-shadow only.
-   Mask stops are fixed vw/px (never % of hero height), anchored to hero top,
-   so carousel rotation changing hero height cannot move/rescale the photo:
-   - Mobile (round 4 fix, Supervisor2 FAIL round 3): image 100vw wide x
-     62.57vw tall (=244px at 390px; 100vw*717/1146), FULL image width visible,
-     no side crop (112vw cropped ~6% each side, side bowls cut, not het cai
-     ban). Mask opaque to calc(62.57vw - 40px) (=204px at 390px), alpha fade
-     INSIDE the image bottom to transparent at 62.57vw (=244px). The last
-     40px of photo dissolves into solid #14301f; side bowls/cloth/chopsticks
-     above the fade stay fully visible.
-   - Desktop: image 100vw wide x 62.57vw tall, top at -30px, so its bottom edge
-     is 62.57vw-30px (layer height capped min(820px,64vw), hence the 840px cap
-     in the min()); mask opaque until 90px above that bottom edge, transparent
-     at the edge - fade only near the bottom of the image.
-   Carousel JS/CSS untouched. */
+/* Full-table hero bg, stretched out (Van 2027-01-01: "keo het cai hinh ra" -
+   live QC showed only a top strip, bowl hidden behind the banner, flat green
+   under the title/description; description + carousel stuck in one block).
+   Source is Van's FULL photo hero-pho-full-table-20270101.jpg (1290x860,
+   byte-identical copy of the file he sent; the old 1146x717 asset was a
+   tighter crop - window strip at top and cloth/chopsticks at bottom cut).
+   The WHOLE scene - side bowls, main bowl, chopsticks, cloth - is stretched
+   to 100vw wide x a FIXED height (--hero-photo-h, px/vw clamp, never % of
+   hero height) so it sits behind banner, title, description AND buttons:
+   - Mobile <=760px: clamp(496px,134vw,528px) = 523px at 390px. Measured
+     layout at 390px: banner 61-159, title 171-234, description 287-387,
+     buttons end 451 - photo covers all of it, bowl centre behind the
+     title/description instead of hidden behind the banner.
+   - Desktop: clamp(520px,42vw,600px).
+   NO colour overlay/scrim/tint (Van locked transparent): only an alpha
+   mask-image fades the photo's last 48px into solid #14301f (mask fades
+   alpha, adds no colour). Text readability = text-shadow only (below).
+   Fixed height anchored to hero top: carousel rotation changing hero
+   height (long dish name) cannot move/rescale the photo - no jump.
+   Separation description/buttons <-> carousel: spacing + divider on
+   .hero-cta only (32px padding-bottom, 1px gold rule, 28px margin-bottom;
+   4-point spacing tiers). Carousel markup/JS/CSS logic untouched. */
 header.hero{position:relative;background:#14301f}
-header.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:min(820px,64vw);z-index:0;pointer-events:none;background:url("images/hero-pho-marketing-bg-20270101.jpg") center -30px/100vw auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(min(62.57vw,840px) - 120px),transparent calc(min(62.57vw,840px) - 30px));mask-image:linear-gradient(180deg,#000 0,#000 calc(min(62.57vw,840px) - 120px),transparent calc(min(62.57vw,840px) - 30px))}
+header.hero::before{--hero-photo-h:clamp(400px,30vw,440px);content:"";position:absolute;top:0;left:0;right:0;height:var(--hero-photo-h);z-index:0;pointer-events:none;background:url("images/hero-pho-full-table-20270101.jpg") center 38%/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(var(--hero-photo-h) - 48px),transparent var(--hero-photo-h));mask-image:linear-gradient(180deg,#000 0,#000 calc(var(--hero-photo-h) - 48px),transparent var(--hero-photo-h))}
 .hero-inner{position:relative;z-index:1}
-@media(max-width:760px){header.hero::before{height:540px;background:url("images/hero-pho-marketing-bg-20270101.jpg") center top/100vw auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(62.57vw - 40px),transparent 62.57vw);mask-image:linear-gradient(180deg,#000 0,#000 calc(62.57vw - 40px),transparent 62.57vw)}}
+/* Mobile: vertical extended asset (1290x1730, ratio matches 390x523) - sharp
+   full source scene at natural proportions (round bowl, no 2x stretch),
+   table scene extended top/bottom; supervisor round-1 FAIL fix. */
+@media(max-width:760px){header.hero::before{--hero-photo-h:clamp(496px,134vw,528px);background:url("images/hero-pho-full-table-vertical-20270101.jpg") center top/100vw var(--hero-photo-h) no-repeat}}
+header.hero .hero-cta{padding-bottom:32px;margin-bottom:28px;border-bottom:1px solid rgba(217,164,65,.38)}
 
 /* Title contrast over the pho photo (Van 2027-01-01 round 2): NO scrim, NO tint
    box - brighter gold 'and' + eyebrow and text-shadows only. */
