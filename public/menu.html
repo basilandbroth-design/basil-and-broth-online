@@ -796,13 +796,30 @@ footer{margin-top:40px;font-size:.9rem;color:#4a5a4f}
 .guest-notes p + p { margin-top: 12px; }
 @media (max-width: 560px) { .guest-notes { padding: 24px 18px 28px; } .guest-notes p { font-size: .95rem; line-height: 1.72; } }
 </style>
-</head>
+<style>
+/* === Soft opening banner PA2 (Van chose 2027-01-01): cream + gold border === */
+header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{
+  width:min(640px,100%);margin-top:2px;padding:12px 18px 13px;
+  background:#E9E3D1;border:2px solid #D9A441;border-radius:22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.40),inset 0 0 0 1px rgba(89,99,76,.25);
+}
+.premium-banner-kicker{font-size:1rem;font-weight:800;letter-spacing:.30em;color:#59634C}
+.premium-banner strong{margin-top:3px;font-size:2rem;font-weight:700;letter-spacing:.01em;color:#3C1F0D;line-height:1.15}
+.premium-banner strong .off{color:#7A5200}
+.premium-banner-address{margin-top:3px;font-size:.8rem;font-weight:600;letter-spacing:.14em;color:rgba(60,31,13,.78)}
+@media(max-width:760px){
+  header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{padding:11px 10px 12px;border-radius:20px}
+  .premium-banner-kicker{font-size:.95rem;letter-spacing:.26em}
+  .premium-banner strong{font-size:1.58rem;letter-spacing:0}
+  .premium-banner-address{font-size:.76rem;letter-spacing:.10em}
+}
+</style></head>
 <body>
 <main>
   <h1>Basil and Broth — Menu</h1>
   <p class="sub">Vietnamese cuisine at 94B Longueville Road, Lane Cove NSW 2066. Lunch 11am–3pm, dinner 5pm–9:30pm.</p>
   <p class="sub">Phone: <a href="tel:+61297273009">(02) 9727 3009</a></p>
-  <p class="sub closed-banner premium-banner" role="status"><span class="premium-banner-kicker">Soft Opening</span><strong>6–8 January 2027 <span aria-hidden="true">·</span> 30% Off</strong><span class="premium-banner-address">94B Longueville Road, Lane Cove</span></p>
+  <p class="sub closed-banner premium-banner" role="status"><span class="premium-banner-kicker">Soft Opening</span><strong>6–8 January 2027 <span aria-hidden="true">·</span> <span class="off">30% Off</span></strong><span class="premium-banner-address">94B Longueville Road, Lane Cove</span></p>
   <a class="cta" href="/">Order online or book a table</a>
     <section>
       <h2>Phở</h2>

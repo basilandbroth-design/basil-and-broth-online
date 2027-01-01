@@ -723,3 +723,20 @@ header.hero::before{--hero-photo-h:clamp(368px,30vw,408px)}
  .sticky-actions button,.sticky-actions a{min-height:44px;font-size:.95rem}
  .cart-bar{bottom:68px}
 }
+
+/* === Soft opening banner PA2 (Van chose 2027-01-01): cream + gold border === */
+header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{
+  width:min(640px,100%);margin-top:2px;padding:12px 18px 13px;
+  background:#E9E3D1;border:2px solid #D9A441;border-radius:22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.40),inset 0 0 0 1px rgba(89,99,76,.25);
+}
+.premium-banner-kicker{font-size:1rem;font-weight:800;letter-spacing:.30em;color:#59634C}
+.premium-banner strong{margin-top:3px;font-size:2rem;font-weight:700;letter-spacing:.01em;color:#3C1F0D;line-height:1.15}
+.premium-banner strong .off{color:#7A5200}
+.premium-banner-address{margin-top:3px;font-size:.8rem;font-weight:600;letter-spacing:.14em;color:rgba(60,31,13,.78)}
+@media(max-width:760px){
+  header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{padding:11px 10px 12px;border-radius:20px}
+  .premium-banner-kicker{font-size:.95rem;letter-spacing:.26em}
+  .premium-banner strong{font-size:1.58rem;letter-spacing:0}
+  .premium-banner-address{font-size:.76rem;letter-spacing:.10em}
+}
