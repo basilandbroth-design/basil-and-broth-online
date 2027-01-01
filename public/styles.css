@@ -231,7 +231,7 @@ footer a { color: var(--sage); }
 @media (max-width: 560px) { .guest-notes { padding: 24px 18px 28px; } .guest-notes p { font-size: .95rem; line-height: 1.72; } }
 
 /* ===== Culinary Delights redesign (Van approved 2026-12-26) ===== */
-header.hero{background:linear-gradient(180deg,#f6efdc,#e9e3d1);color:#33402c}
+header.hero{color:#33402c}
 header.hero h1{color:#33402c;text-align:center;font-size:clamp(2.6rem,7vw,4.6rem)}
 header.hero .eyebrow{text-align:center;color:var(--terra)}
 .hero-title-row{justify-content:center;text-align:center}
@@ -513,9 +513,11 @@ main.wrap .fulfil-label,main.wrap .when-label{color:#1d2a1a}
 [data-theme="dark"] .order-options{background:#1a2a1f;color:#f6efdc;border-color:#46503c}
 [data-theme="dark"] .order-options span{color:#d8dec9}
 
-/* Hero pho background (Van 2027-01-01: banner ugly, use Marketing Space pho) */
-header.hero{background:linear-gradient(180deg,rgba(20,48,31,.18) 0%,rgba(20,48,31,0) 35%,rgba(20,48,31,.12) 62%,rgba(20,48,31,.55) 100%),url("images/hero-pho-marketing-bg-20270101.jpg") center 30%/contain no-repeat;background-color:#14301f;color:#fffdf6}
-header.hero h1{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.85),0 4px 22px rgba(0,0,0,.65)}
+/* Hero pho background (Van 2027-01-01: banner ugly, use Marketing Space pho).
+   Dead tint-gradient/photo rule removed 2027-01-01 round 2 (was fully overridden
+   by the solid #14301f + ::before photo layer below); colour kept. */
+header.hero{color:#fffdf6}
+header.hero h1{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,1),0 3px 12px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.78)}
 header.hero .eyebrow{color:#f3d48a;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.7)}
 header.hero .intro{color:#f1ead6;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.7)}
 header.hero .intro strong{color:#fff}
@@ -525,7 +527,6 @@ header.hero .cta-outline{color:#fff;border-color:rgba(255,253,246,.85);backgroun
 header.hero .arc-title{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65)}
 header.hero .arc-price{color:#f3d48a;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.7)}
 header.hero .arc-nav button{color:#fffdf6;border-color:rgba(255,253,246,.7);background:rgba(20,48,31,.4)}
-@media(min-width:761px){header.hero{background-size:contain;background-position:center 38%}}
 
 /* Script brand title (Van 2027-01-01, Marketing Space style) */
 header.hero h1{font-family:"Great Vibes","Dancing Script",cursive;font-weight:400;font-size:clamp(3.4rem,11vw,5.6rem);line-height:1.08;letter-spacing:.01em;padding-top:6px}
@@ -541,7 +542,7 @@ header.hero .intro{max-width:min(420px,100%);padding:0 4px;overflow-wrap:break-w
 
 /* Hero text bolder (Van 2027-01-01 voice: hard to read) */
 header.hero .eyebrow{font-weight:800;color:#ffe3a3;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.65)}
-header.hero .intro{font-weight:650;color:#fffdf6;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.92),0 0 24px rgba(0,0,0,.7)}
+header.hero .intro{font-weight:650;color:#fffdf6;text-shadow:0 1px 3px rgba(0,0,0,1),0 2px 10px rgba(0,0,0,.95),0 0 24px rgba(0,0,0,.85)}
 header.hero .intro strong{font-weight:850;color:#fff}
 
 /* Carousel touch lock (Van 2027-01-01: touching plates scrolls page) */
@@ -563,19 +564,37 @@ header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{width:mi
    wraps to 2 lines, and the old `auto 54%` image + %-gradient stops scaled with
    hero height (image 436px -> 457px tall), so the bowl visibly jumped. It was
    not overflow/max-size: scrollWidth was 390 and rendered size < natural 1146x717.
-   Fix: photo + gradient live on a ::before layer with FIXED pixel height/size and
-   px gradient stops, anchored to the hero top. Hero height changes (dish name,
-   banner) can no longer move or rescale the photo. Carousel logic untouched. */
+   Fix: photo lives on a ::before layer with FIXED height/size anchored to the
+   hero top. Hero height changes (dish name, banner) can no longer move or
+   rescale the photo. Carousel logic untouched. */
+/* Full-table hero bg (Van 2027-01-01: "nen anh can het cai ban"): photo sized by
+   WIDTH (100vw mobile / 100vw desktop) so the whole table scene shows - side
+   bowls, napkin, chopsticks - instead of the old auto-436px height crop that
+   zoomed to 697px wide and cut both sides off.
+   NO colour overlay (Van clarified 2027-01-01 round 2, supervisors FAIL round 1):
+   the green tint gradient and the title scrim are REMOVED - photo TRANSPARENT.
+   Only an alpha mask-image fades the photo's bottom edge into solid #14301f
+   (mask fades alpha, adds no colour). Text readability = text-shadow only.
+   Mask stops are fixed vw/px (never % of hero height), anchored to hero top,
+   so carousel rotation changing hero height cannot move/rescale the photo:
+   - Mobile (round 4 fix, Supervisor2 FAIL round 3): image 100vw wide x
+     62.57vw tall (=244px at 390px; 100vw*717/1146), FULL image width visible,
+     no side crop (112vw cropped ~6% each side, side bowls cut, not het cai
+     ban). Mask opaque to calc(62.57vw - 40px) (=204px at 390px), alpha fade
+     INSIDE the image bottom to transparent at 62.57vw (=244px). The last
+     40px of photo dissolves into solid #14301f; side bowls/cloth/chopsticks
+     above the fade stay fully visible.
+   - Desktop: image 100vw wide x 62.57vw tall, top at -30px, so its bottom edge
+     is 62.57vw-30px (layer height capped min(820px,64vw), hence the 840px cap
+     in the min()); mask opaque until 90px above that bottom edge, transparent
+     at the edge - fade only near the bottom of the image.
+   Carousel JS/CSS untouched. */
 header.hero{position:relative;background:#14301f}
-header.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:700px;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,48,31,.42) 0,rgba(20,48,31,.2) 123px,rgba(20,48,31,.1) 263px,rgba(20,48,31,.5) 439px,rgba(20,48,31,.9) 579px,#14301f 685px,#14301f 700px),url("images/hero-pho-marketing-bg-20270101.jpg") center -3px/max(100vw,1440px) auto no-repeat}
+header.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:min(820px,64vw);z-index:0;pointer-events:none;background:url("images/hero-pho-marketing-bg-20270101.jpg") center -30px/100vw auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(min(62.57vw,840px) - 120px),transparent calc(min(62.57vw,840px) - 30px));mask-image:linear-gradient(180deg,#000 0,#000 calc(min(62.57vw,840px) - 120px),transparent calc(min(62.57vw,840px) - 30px))}
 .hero-inner{position:relative;z-index:1}
-@media(max-width:760px){header.hero::before{height:470px;background:linear-gradient(180deg,rgba(20,48,31,.45) 0,rgba(20,48,31,.22) 113px,rgba(20,48,31,.12) 226px,rgba(20,48,31,.4) 323px,rgba(20,48,31,.82) 388px,#14301f 436px,#14301f 470px),url("images/hero-pho-marketing-bg-20270101.jpg") center top/auto 436px no-repeat}}
+@media(max-width:760px){header.hero::before{height:540px;background:url("images/hero-pho-marketing-bg-20270101.jpg") center top/100vw auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(62.57vw - 40px),transparent 62.57vw);mask-image:linear-gradient(180deg,#000 0,#000 calc(62.57vw - 40px),transparent 62.57vw)}}
 
-/* Title contrast over the pho photo (Van 2027-01-01): soft dark scrim behind the
-   eyebrow/title zone only (radial, fades out on every edge so the photo stays
-   bright around it), brighter gold 'and' + eyebrow, stronger text-shadows. */
-.hero-title-row>div:first-child{position:relative;isolation:isolate}
-.hero-title-row>div:first-child::before{content:"";position:absolute;inset:-22px -36px -20px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 62% 54% at 50% 50%,rgba(8,24,15,.62) 0%,rgba(8,24,15,.4) 58%,rgba(8,24,15,0) 84%)}
+/* Title contrast over the pho photo (Van 2027-01-01 round 2): NO scrim, NO tint
+   box - brighter gold 'and' + eyebrow and text-shadows only. */
 header.hero h1 .gold{color:#f5c65d;text-shadow:0 1px 3px rgba(0,0,0,1),0 3px 12px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.78)}
 header.hero .eyebrow{color:#ffe9b0;text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.96),0 0 18px rgba(0,0,0,.88)}
-@media(min-width:761px){.hero-title-row>div:first-child::before{inset:-18px -24px -14px}}
