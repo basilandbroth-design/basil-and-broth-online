@@ -594,3 +594,64 @@ header.hero .hero-cta{padding-bottom:32px;margin-bottom:28px;border-bottom:1px s
    box - brighter gold 'and' + eyebrow and text-shadows only. */
 header.hero h1 .gold{color:#f5c65d;text-shadow:0 1px 3px rgba(0,0,0,1),0 3px 12px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.78)}
 header.hero .eyebrow{color:#ffe9b0;text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.96),0 0 18px rgba(0,0,0,.88)}
+
+/* Sticky category bar + compact legend (Van 2027-01-01 15:23).
+   Root cause: the 2027-01-01 overflow guard above set
+   html,body{overflow-x:hidden}; a non-visible overflow makes body a scroll
+   container (computed overflow-y:auto), which silently kills
+   position:sticky on .filters - the bar scrolled away with the page.
+   overflow-x:clip clips sideways overflow the same way but creates no
+   scroll container, so the existing sticky bar (top:0, z-index:30, solid
+   background, overflow-x:auto pill row, hidden scrollbar) sticks again.
+   hidden stays as the fallback line for browsers without clip support
+   (Safari <16): no worse than today there. z-index 30 keeps the bar under
+   the bottom Book/Order/Call bar (45), cart bar (40) and modal panel (60).
+   scroll-padding-top keeps anchored/focused content clear of the stuck bar. */
+html,body{overflow-x:hidden;overflow-x:clip}
+html{scroll-padding-top:84px}
+main.wrap .filters{box-shadow:0 8px 16px rgba(36,48,31,.08);overscroll-behavior-x:contain}
+/* Focus ring sage, not gold: gold #d9a441 on the cream bar is 2.12:1,
+   sage #59634c is 5.97:1 (WCAG non-text needs >=3:1). */
+.filters button:focus-visible{outline:3px solid #59634c;outline-offset:2px}
+.section-head{scroll-margin-top:84px}
+
+/* Compact menu legend (Van 2027-01-01 15:23: GF/V/I/M/A/Spicy block took
+   nearly half the phone screen, I/M/A badges squeezed into ovals).
+   Same six chips, same words, same disabled "none labelled yet" state -
+   just tighter: fixed-height badges that cannot deform (flex:none),
+   smaller type, 2 tight columns on phones. Tap height stays >=44px. */
+.menu-legend{gap:8px;padding:10px 12px;margin-top:8px}
+.menu-legend button{min-height:44px;padding:6px 10px;gap:8px;font-size:.84rem;line-height:1.25;border-radius:10px}
+.menu-legend button span{background:transparent;padding:0;min-width:0}
+.menu-legend .legend-box,.menu-legend .legend-dot,.menu-legend .legend-spicy{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;font-size:.78rem}
+.menu-legend .legend-box{width:auto;padding:0 7px}
+@media(max-width:760px){
+ .menu-legend{grid-template-columns:1fr 1fr;gap:5px;padding:6px;margin-left:-6px;margin-right:-6px}
+ .menu-legend button{min-height:44px;padding:5px 7px;gap:6px;font-size:.73rem;line-height:1.2}
+ .menu-legend .legend-box,.menu-legend .legend-dot,.menu-legend .legend-spicy{width:24px;height:24px;min-width:24px;min-height:24px;font-size:.68rem}
+ .menu-legend .legend-box{width:auto;padding:0 5px}
+}
+
+/* TRIAL main colour sage #59634C (Van 2027-01-01 15:25: "Doi thu thanh
+   #59634C") - replaces deep green #14301F on the main surfaces so Van can
+   judge it live. Trial block: revert = delete this block + restore the
+   theme-color/manifest/menu.html colours. Cream ground, gold accents and
+   the gold no-frame "premium cuts" are unchanged.
+   Contrast on #59634C: white 6.34:1, cream #fffdf6 6.23:1, #e9e3d1 4.94:1,
+   premium-cuts gold #ffd873 4.62:1 (passes AA, kept as locked).
+   Banner kicker/address gold #d9a441 was 2.82:1 on sage, so those two
+   small lines move to pale gold #ffe9b0 (5.29:1); banner headline cream
+   #fff3d6 is 5.75:1 unchanged. --accent-deep stays deep green on purpose:
+   it is text on gold badges/buttons (sage on gold would be 2.82:1) and the
+   cart bar. Dark-mode surfaces and body text #24301f also stay. */
+:root:not([data-theme="dark"]){--accent:#59634c;--accent-strong:#59634c}
+header.hero{background:#59634c}
+header.hero .closed-banner.premium-banner,.closed-banner.premium-banner{background:#59634c}
+.premium-banner-kicker{color:#ffe9b0}
+.premium-banner-address{color:rgba(255,233,176,.88)}
+.cta-gold{background:#59634c;color:#fffdf6}
+.filters button.active,.seg button.active,.tag-filters button.active,.menu-legend button.active,.order-options button{background:#59634c;color:#fffdf6}
+.sticky-actions button:first-child{background:#59634c;color:#fffdf6;border-color:#59634c}
+.legend-box,.legend-dot,.legend-spicy{background:#59634c;color:#fffdf6;border-color:#59634c}
+.visit{background:#59634c}
+.visit a{color:#ffe9b0}

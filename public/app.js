@@ -115,6 +115,7 @@ let bookingDraft = { date: todayStr() < "2027-01-06" ? "2027-01-06" : todayStr()
 let bookingOpen = false; // Viet Soul-style: booking form opens from Book now
 let orderControlsOpen = false; // order choices open from Order now
 let lastMenuTap = null; // tapped menu control + viewport top, for scroll restore
+let cancelJumpCorrection = null; // cancels the pending category-jump settle check
 
 // ---------- API client (live Supabase via /api/*, or demo mode in-browser) ----------
 async function api(path, opts) {
@@ -486,16 +487,26 @@ function schedSummary() {
   const label = fulfilment === "delivery" ? "Delivery" : "Pickup";
   return label + " · " + (whenMode === "asap" ? "ASAP" : fmtSched(schedDate + "T" + schedTime + ":00"));
 }
-function renderMenu() {
+function renderMenu(opts) {
   if (view !== "menu") return;
+  // Category-pill tap (opts.jumpToCategory): the new category starts at its
+  // heading, just under the sticky pill bar - no scroll-position preserve.
+  // Every other re-render keeps the preserve behaviour below.
+  const jumpToCategory = !!(opts && opts.jumpToCategory);
+  if (cancelJumpCorrection) cancelJumpCorrection();
   // Replacing #app wholesale makes iOS Safari jump back to the top of the
   // menu after a category/option tap. Remember the tapped control and its
   // viewport position, then put its replacement back in the same place.
   const active = document.activeElement;
+  // Only a real tap/keypress focuses the pill; a synthetic click (hero plate
+  // resetting the filter) must not steal focus to the pill row.
+  const hadPillFocus = jumpToCategory && active && app.contains(active) && active.hasAttribute && active.hasAttribute("data-filter");
   const anchorAttrs = ["data-filter", "data-tag-filter", "data-fulfil", "data-add", "data-inc", "data-dec"];
   let anchorSelector = "";
   let anchorTop = null;
-  if (lastMenuTap && Date.now() - lastMenuTap.at < 1000) {
+  if (jumpToCategory) {
+    // Skip anchor-preserve entirely; handled after render below.
+  } else if (lastMenuTap && Date.now() - lastMenuTap.at < 1000) {
     anchorSelector = lastMenuTap.selector;
     anchorTop = lastMenuTap.top;
   } else if (active && app.contains(active)) {
@@ -576,7 +587,78 @@ function renderMenu() {
     const again = $("#menuSearch");
     if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(pos, pos); }
   });
-  if (anchorSelector && anchorTop !== null) {
+  if (jumpToCategory) {
+    const bar = app.querySelector(".filters");
+    const activePill = bar ? bar.querySelector("button.active") : null;
+    const head = app.querySelector(".section-head");
+    // The re-render resets the pill row's sideways scroll, so bring the
+    // active pill fully into view horizontally (inline-nearest) by moving
+    // only the bar's own scrollLeft - the page itself must not jump.
+    if (bar && activePill) {
+      const barRect = bar.getBoundingClientRect();
+      const pillRect = activePill.getBoundingClientRect();
+      if (pillRect.left < barRect.left) bar.scrollLeft += pillRect.left - barRect.left - 12;
+      else if (pillRect.right > barRect.right) bar.scrollLeft += pillRect.right - barRect.right + 12;
+      // The tapped pill was replaced in the DOM; keep keyboard focus on its
+      // replacement without letting focus scroll the page.
+      if (hadPillFocus) activePill.focus({ preventScroll: true });
+    }
+    // Scroll to the top of the chosen category: heading sits one gap below
+    // the sticky bar (bar height + 15px = 84px, matching the CSS
+    // scroll-padding-top / scroll-margin-top). Explicit offset instead of
+    // scrollIntoView so the two 84px CSS values cannot stack.
+    if (head) {
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const offset = (bar ? bar.offsetHeight : 69) + 15;
+      const top = Math.max(0, head.getBoundingClientRect().top + window.scrollY - offset);
+      // Synchronous on purpose: the hero plate tap resets the filter via a
+      // synthetic pill click, then immediately smooth-scrolls to the dish
+      // card - that later scroll must win over this one, not be overridden
+      // by a deferred frame.
+      window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+      // The hero plate title wraps to two lines for long dish names, growing
+      // the hero by ~37px and shifting the whole menu, so the heading can
+      // land above/below target if the title changes during or just after
+      // the scroll. For a real pill tap only (not the synthetic hero reset),
+      // re-check when the scroll settles and once more shortly after, and
+      // correct once if the heading is not clear under the bar. Only a
+      // shift-sized deviation is corrected, so a deliberate scroll away is
+      // never pulled back; any user touch/wheel/key, or another re-render,
+      // cancels the check.
+      if (opts.trusted) {
+        let timer = null;
+        const cleanup = () => {
+          clearTimeout(timer);
+          window.removeEventListener("scrollend", onScrollEnd);
+          window.removeEventListener("pointerdown", cleanup);
+          window.removeEventListener("wheel", cleanup);
+          window.removeEventListener("touchmove", cleanup);
+          window.removeEventListener("keydown", cleanup);
+          if (cancelJumpCorrection === cleanup) cancelJumpCorrection = null;
+        };
+        const check = (final) => {
+          const headNow = app.querySelector(".section-head");
+          const headTop = headNow ? headNow.getBoundingClientRect().top : offset;
+          const shifted = headTop >= offset - 60 && headTop <= 160 && (headTop < offset - 15 || headTop > 100);
+          if (shifted) {
+            cleanup();
+            window.scrollTo({ top: Math.max(0, window.scrollY + headTop - offset), behavior: reduceMotion ? "auto" : "smooth" });
+          } else if (!final) {
+            clearTimeout(timer);
+            timer = setTimeout(() => check(true), reduceMotion ? 400 : 1200);
+          } else cleanup();
+        };
+        const onScrollEnd = () => check(false);
+        cancelJumpCorrection = cleanup;
+        window.addEventListener("scrollend", onScrollEnd, { once: true });
+        window.addEventListener("pointerdown", cleanup, { once: true });
+        window.addEventListener("wheel", cleanup, { once: true, passive: true });
+        window.addEventListener("touchmove", cleanup, { once: true, passive: true });
+        window.addEventListener("keydown", cleanup, { once: true });
+        timer = setTimeout(() => check(false), reduceMotion ? 60 : 1100);
+      }
+    }
+  } else if (anchorSelector && anchorTop !== null) {
     const replacement = app.querySelector(anchorSelector);
     if (replacement) {
       const delta = replacement.getBoundingClientRect().top - anchorTop;
@@ -953,7 +1035,7 @@ document.addEventListener("click", (e) => {
     }
     if (t.dataset.inc) setQty(t.dataset.inc, (cart[t.dataset.inc]?.qty || 0) + 1);
     if (t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec]?.qty || 0) - 1);
-    if (t.dataset.filter) { filter = t.dataset.filter; renderMenu(); }
+    if (t.dataset.filter) { filter = t.dataset.filter; renderMenu({ jumpToCategory: true, trusted: e.isTrusted }); }
     if (t.dataset.note) {
       const input = document.querySelector(`[data-noteinput="${CSS.escape(t.dataset.note)}"]`);
       if (input) { input.hidden = false; input.focus(); }
